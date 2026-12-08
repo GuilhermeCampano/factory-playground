@@ -16,6 +16,7 @@
   li.read span { text-decoration: line-through; color: #6b675f; }
   li span { flex: 1; }
   #left { margin: 0 0 12px; overflow-wrap: anywhere; }
+  #left:empty { margin: 0; }
 </style>
 </head>
 <body>
@@ -26,7 +27,7 @@
     <input id="title" type="text" placeholder="Add a book" autocomplete="off">
     <button>Add</button>
   </form>
-  <p id="left" aria-live="polite" hidden></p>
+  <p id="left" aria-live="polite"></p>
   <ul id="books"></ul>
 </main>
 <script type="module">
@@ -36,7 +37,6 @@ const save = () => { localStorage.setItem('books', JSON.stringify(list)); render
 function render() {
   const left = document.getElementById('left');
   left.textContent = leftToRead(list);
-  left.hidden = !left.textContent;
   const ul = document.getElementById('books');
   ul.replaceChildren(...list.map((b) => {
     const li = document.createElement('li');

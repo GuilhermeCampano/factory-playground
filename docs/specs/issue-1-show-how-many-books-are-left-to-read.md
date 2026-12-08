@@ -30,12 +30,12 @@ A pure function in `src/list.js` turns the list into a status line: "N of M left
 ## Tasks
 - [x] 1 `src/list.js` – export `leftToRead(list)`. It returns `''` for an empty list, `'All read'` when every book has `read === true`, and `` `${unread} of ${total} left to read` `` otherwise. A book counts as unread unless `read === true`. – Keeps the copy and rules in one tested place.
 - [x] 2 `src/list.test.js` – add tests for empty, one unread, one read, mixed, all read, and a book missing `read`. – Proves AC1–AC3 and the bad-data cases.
-- [x] 3 `index.html` – add a `<p id="left" aria-live="polite">` between the form and `<ul id="books">`. Set its `textContent` from `leftToRead(list)` inside `render()`, and hide it (`hidden`) when the text is empty. – Delivers AC1–AC5 on the page.
+- [x] 3 `index.html` – add a `<p id="left" aria-live="polite">` between the form and `<ul id="books">`. Set its `textContent` from `leftToRead(list)` inside `render()`. Keep it rendered (never `hidden`) so `aria-live` announces the first line; when the text is empty, it is empty, with no visible space. – Delivers AC1–AC5 on the page.
 
 ## QA matrix
 - [ ] H1 5 books, 2 read → "3 of 5 left to read" (check: unit)
 - [ ] H2 All books read → "All read" (check: unit)
-- [ ] H3 No books → empty string, and the element is hidden on the page (check: unit + e2e)
+- [ ] H3 No books → empty string, and the element on the page is empty, with no visible space (check: unit + e2e)
 - [ ] H4 Add a book, tick it, untick it, remove it → the line updates after each step without a reload (check: e2e)
 - [ ] H5 Reload with a stored list → the line matches the list (check: e2e)
 - [ ] W1 n/a: there are no accounts or roles. The app is local and has one user.
