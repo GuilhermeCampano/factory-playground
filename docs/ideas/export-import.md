@@ -174,4 +174,4 @@ Depends on: story 1. Note that open issues #6, #7 and #13 also edit `index.html`
 10. Merge the brief before the issues? → No. The owner said to go straight to the issues after the PR opens, and never to merge.
 
 ## Open questions
-None yet.
+None.
