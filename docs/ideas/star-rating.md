@@ -1,6 +1,6 @@
 # Star ratings and sort by rating (star-rating)
 Idea: let me give each book a 1–5 star rating and sort the list by it
-Status: 7. Hand-off
+Status: done. Parent #4; stories #5 → #6 → #7
 
 ## Brief
 **Problem.** The list remembers what I want to read and what I've read, but not what I thought of it. Once a list grows, I can't see my favourites at a glance.
