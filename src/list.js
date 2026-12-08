@@ -12,3 +12,11 @@ export function toggleRead(list, id) {
 export function removeBook(list, id) {
   return list.filter((b) => b.id !== id);
 }
+
+export function leftToRead(list) {
+  const total = list.length;
+  if (total === 0) return '';
+  const unread = list.filter((b) => b.read !== true).length;
+  if (unread === 0) return 'All read';
+  return `${unread} of ${total} left to read`;
+}
