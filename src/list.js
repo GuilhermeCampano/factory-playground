@@ -43,3 +43,10 @@ export function byRating(list) {
   const rank = (b) => ratingOf(b) ?? 0;
   return [...list].sort((a, b) => rank(b) - rank(a));
 }
+
+// Only read === true counts as read (same rule as leftToRead); only 'unread' and 'read' filter, anything else shows all.
+export function byStatus(list, filter) {
+  if (filter === 'unread') return list.filter((b) => b.read !== true);
+  if (filter === 'read') return list.filter((b) => b.read === true);
+  return [...list];
+}
