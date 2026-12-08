@@ -29,7 +29,7 @@ Star ratings (#4) need one tested place that says what a valid rating is, how to
 - `src/list.test.js` – unit tests for the helpers.
 
 ## Tasks
-- [ ] 1 `src/list.js` – export `ratingOf(book)`. It returns `book.rating` when that is an integer from 1 to 5 (`Number.isInteger` and in range), and `null` otherwise. Export `setRating(list, id, value)`. When `value` is a valid rating, it returns a new list with that book's `rating` set. When `value` is `null`, it returns a new list with that book's `rating` key removed. For any other value it returns `list` itself. Export `byRating(list)`. It returns a new array sorted by `ratingOf`, highest first and `null` last, with ties kept in input order. – One source of truth for AC1–AC5.
+- [x] 1 `src/list.js` – export `ratingOf(book)`. It returns `book.rating` when that is an integer from 1 to 5 (`Number.isInteger` and in range), and `null` otherwise. Export `setRating(list, id, value)`. When `value` is a valid rating, it returns a new list with that book's `rating` set. When `value` is `null`, it returns a new list with that book's `rating` key removed. For any other value it returns `list` itself. Export `byRating(list)`. It returns a new array sorted by `ratingOf`, highest first and `null` last, with ties kept in input order. – One source of truth for AC1–AC5.
 - [ ] 2 `src/list.test.js` – add unit tests for each H, F, E and P row below, named by row id like the existing tests. – Proves the contract without a browser.
 
 ## QA matrix

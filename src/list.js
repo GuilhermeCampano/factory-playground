@@ -20,3 +20,26 @@ export function leftToRead(list) {
   if (unread === 0) return 'All read';
   return `${unread} of ${total} left to read`;
 }
+
+// A valid rating is a whole number from 1 to 5. Anything else reads as unrated (null).
+export function ratingOf(book) {
+  const r = book.rating;
+  return Number.isInteger(r) && r >= 1 && r <= 5 ? r : null;
+}
+
+// Sets a book's rating, or removes the key when value is null. Any other value leaves the list as is.
+export function setRating(list, id, value) {
+  if (value !== null && ratingOf({ rating: value }) === null) return list;
+  if (!list.some((b) => b.id === id)) return list;
+  return list.map((b) => {
+    if (b.id !== id) return b;
+    const { rating, ...rest } = b;
+    return value === null ? rest : { ...rest, rating: value };
+  });
+}
+
+// Highest rating first, unrated last; ties keep their added order (Array.prototype.sort is stable).
+export function byRating(list) {
+  const rank = (b) => ratingOf(b) ?? 0;
+  return [...list].sort((a, b) => rank(b) - rank(a));
+}
