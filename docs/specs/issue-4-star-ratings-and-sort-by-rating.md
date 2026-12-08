@@ -53,7 +53,7 @@ Sort (#7)
 - [x] 2 `src/list.test.js` – add unit tests for AC1–AC5 and the F, E and P unit rows below. – Proves the logic without a browser.
 - [x] 3 `index.html` + `e2e/ratings.spec.js` – in `render()`, add five `<button type="button">` stars after the title on each row. Give each one `aria-label="Rate <title> <n> stars"` and `aria-pressed`, filled up to `ratingOf(b)`. On click, call `setRating(list, id, ratingOf(b) === n ? null : n)` and save. Let the row wrap on narrow screens so the title keeps its own line. Add e2e tests for AC6–AC9. – Delivers #6.
 - [ ] 4 `index.html` + `e2e/ratings.spec.js` – add a labelled "Sort by rating" checkbox between the status line and the list. Read it from `localStorage.sortByRating === '1'`. When it is on, set the key to `"1"`; when it is off, remove the key. In `render()`, show `byRating(list)` when it is on and `list` when it is off. Never save the sorted order into `books`. Add e2e tests for AC10–AC14. – Delivers #7.
-- [ ] 5 `index.html` – after `render()` rebuilds the rows, return focus to the control that had it, found by its `aria-label`, if that control still exists. – Keyboard users keep their place when they rate, and when sorting moves the row (A1).
+- [x] 5 `index.html` – after `render()` rebuilds the rows, return focus to the control that had it, found by its `aria-label`, if that control still exists. – Keyboard users keep their place when they rate, and when sorting moves the row (A1).
 
 ## Slices
 1. #5 Rating and sort logic: tasks 1–2. Depends on nothing.

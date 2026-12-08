@@ -43,6 +43,8 @@ function render() {
   const left = document.getElementById('left');
   left.textContent = leftToRead(list);
   const ul = document.getElementById('books');
+  // Remember which row control had focus, so keyboard users keep their place after the rows are rebuilt.
+  const focused = ul.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
   ul.replaceChildren(...list.map((b) => {
     const li = document.createElement('li');
     li.className = b.read ? 'read' : '';
@@ -66,6 +68,10 @@ function render() {
     li.append(box, title, stars, del);
     return li;
   }));
+  if (focused !== null) {
+    const again = [...ul.querySelectorAll('[aria-label]')].find((el) => el.getAttribute('aria-label') === focused);
+    if (again) again.focus();
+  }
 }
 document.getElementById('add').onsubmit = (e) => {
   e.preventDefault();
