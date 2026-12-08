@@ -12,9 +12,14 @@
   input[type=text] { flex: 1; font: inherit; padding: 10px 12px; border: 1px solid #c9c6bf; border-radius: 8px; }
   button { font: inherit; padding: 10px 14px; border-radius: 8px; border: 1px solid #c9c6bf; background: #fff; cursor: pointer; }
   ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-  li { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 10px; padding: 10px 12px; }
-  li.read span { text-decoration: line-through; color: #6b675f; }
-  li span { flex: 1; }
+  li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; background: #fff; border-radius: 10px; padding: 10px 12px; }
+  li.read .title { text-decoration: line-through; color: #6b675f; }
+  /* The title keeps room for itself: on a phone the stars and Remove wrap onto the next line instead of squeezing it. */
+  li .title { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+  .stars { display: flex; }
+  .stars button { padding: 2px 3px; border: 0; background: none; font-size: 22px; line-height: 1; color: #6b675f; }
+  .stars button[data-filled] { color: #a35400; }
+  li .remove { margin-left: auto; }
   #left { margin: 0 0 12px; overflow-wrap: anywhere; }
   #left:empty { margin: 0; }
 </style>
@@ -31,7 +36,7 @@
   <ul id="books"></ul>
 </main>
 <script type="module">
-import { addBook, toggleRead, removeBook, leftToRead } from './src/list.js';
+import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating } from './src/list.js';
 let list = JSON.parse(localStorage.getItem('books') || '[]');
 const save = () => { localStorage.setItem('books', JSON.stringify(list)); render(); };
 function render() {
@@ -44,11 +49,21 @@ function render() {
     const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: b.read });
     box.setAttribute('aria-label', `Read ${b.title}`);
     box.onchange = () => { list = toggleRead(list, b.id); save(); };
-    const title = Object.assign(document.createElement('span'), { textContent: b.title });
-    const del = Object.assign(document.createElement('button'), { textContent: 'Remove' });
+    const title = Object.assign(document.createElement('span'), { className: 'title', textContent: b.title });
+    const stars = Object.assign(document.createElement('span'), { className: 'stars' });
+    const rating = ratingOf(b);
+    for (let n = 1; n <= 5; n++) {
+      const star = Object.assign(document.createElement('button'), { type: 'button', textContent: n <= (rating ?? 0) ? '★' : '☆' });
+      if (n <= (rating ?? 0)) star.dataset.filled = '';
+      star.setAttribute('aria-label', `Rate ${b.title} ${n} stars`);
+      star.setAttribute('aria-pressed', String(rating === n));
+      star.onclick = () => { list = setRating(list, b.id, rating === n ? null : n); save(); };
+      stars.append(star);
+    }
+    const del = Object.assign(document.createElement('button'), { className: 'remove', textContent: 'Remove' });
     del.setAttribute('aria-label', `Remove ${b.title}`);
     del.onclick = () => { list = removeBook(list, b.id); save(); };
-    li.append(box, title, del);
+    li.append(box, title, stars, del);
     return li;
   }));
 }
