@@ -6,7 +6,9 @@ import { test, expect } from '@playwright/test';
 const star = (page, title, n) => page.getByRole('button', { name: `Rate ${title} ${n} stars`, exact: true });
 const rows = (page) => page.locator('#books li');
 const titles = (page) => page.locator('#books li .title');
+const sortBox = (page) => page.getByLabel('Sort by rating');
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('books') || '[]'));
+const storedSort = (page) => page.evaluate(() => localStorage.getItem('sortByRating'));
 
 async function add(page, title) {
   await page.getByLabel('Book title').fill(title);
@@ -63,6 +65,40 @@ test('H6 Rated 4, click star 2 → rating 2', async ({ page }) => {
   expect((await stored(page))[0].rating).toBe(2);
 });
 
+test('H7 Turn on "Sort by rating" with mixed ratings → highest first, unrated last, ties in added order', async ({ page }) => {
+  await seed(page, mixed);
+  await expect(titles(page)).toHaveText(['Dune', 'Emma', 'Ulysses', 'Beloved']);
+  await sortBox(page).check();
+  await expect(titles(page)).toHaveText(['Ulysses', 'Dune', 'Beloved', 'Emma']);
+  expect((await stored(page)).map((b) => b.id)).toEqual(['a', 'b', 'c', 'd']);
+  expect(await storedSort(page)).toBe('1');
+});
+
+test('H8 Sort on, reload → the checkbox is still checked and the list is still sorted', async ({ page }) => {
+  await seed(page, mixed);
+  await sortBox(page).check();
+  await page.reload();
+  await expect(sortBox(page)).toBeChecked();
+  await expect(titles(page)).toHaveText(['Ulysses', 'Dune', 'Beloved', 'Emma']);
+});
+
+test('H9 Sort on, then off → added order again, and sortByRating is absent from localStorage', async ({ page }) => {
+  await seed(page, mixed, '1');
+  await expect(sortBox(page)).toBeChecked();
+  await expect(titles(page)).toHaveText(['Ulysses', 'Dune', 'Beloved', 'Emma']);
+  await sortBox(page).uncheck();
+  await expect(titles(page)).toHaveText(['Dune', 'Emma', 'Ulysses', 'Beloved']);
+  expect(await storedSort(page)).toBeNull();
+});
+
+test('H10 Sort on, change a rating → the row moves to its new place at once', async ({ page }) => {
+  await seed(page, mixed, '1');
+  await star(page, 'Emma', 4).click();
+  await expect(titles(page)).toHaveText(['Ulysses', 'Emma', 'Dune', 'Beloved']);
+  await star(page, 'Ulysses', 5).click(); // clears Ulysses
+  await expect(titles(page)).toHaveText(['Emma', 'Dune', 'Beloved', 'Ulysses']);
+});
+
 test('F4 Stored rating 7 and "3" → no error, 0 filled stars, star 3 on the "3" book stores the number 3', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e));
@@ -89,6 +125,54 @@ test('F5 Old saved books with no rating field → they load unrated and are not 
   await expectStars(page, 'Dune', 0);
   await expectStars(page, 'Emma', 0);
   expect(await page.evaluate(() => localStorage.getItem('books'))).toBe(raw);
+});
+
+for (const stray of ['true', '0']) {
+  test(`F6 sortByRating holds "${stray}" → treated as off, with no error`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e));
+    await seed(page, mixed, stray);
+    await expect(sortBox(page)).not.toBeChecked();
+    await expect(titles(page)).toHaveText(['Dune', 'Emma', 'Ulysses', 'Beloved']);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('E1 Empty list → the toggle shows and can be switched, and the status line stays empty', async ({ page }) => {
+  await seed(page, []);
+  await expect(sortBox(page)).toBeVisible();
+  await sortBox(page).check();
+  expect(await storedSort(page)).toBe('1');
+  await expect(page.locator('#left')).toHaveText('');
+  await expect(rows(page)).toHaveCount(0);
+  await sortBox(page).uncheck();
+  expect(await storedSort(page)).toBeNull();
+  await expect(page.locator('#left')).toHaveText('');
+});
+
+test('E2 One book, sort on → it shows, and its stars work', async ({ page }) => {
+  await seed(page, [{ id: 'a', title: 'Dune', read: false }], '1');
+  await expect(titles(page)).toHaveText(['Dune']);
+  await star(page, 'Dune', 5).click();
+  await expectStars(page, 'Dune', 5);
+  await expect(titles(page)).toHaveText(['Dune']);
+});
+
+test('E5 Sort on, add a new book → it appears at the bottom with the unrated books', async ({ page }) => {
+  await seed(page, mixed, '1');
+  await add(page, 'Middlemarch');
+  await expect(titles(page)).toHaveText(['Ulysses', 'Dune', 'Beloved', 'Emma', 'Middlemarch']);
+});
+
+test('E6 Sort on, tick or remove a book → the list stays sorted and the status line is right', async ({ page }) => {
+  await seed(page, mixed, '1');
+  await expect(page.locator('#left')).toHaveText('4 of 4 left to read');
+  await page.getByLabel('Read Dune').check();
+  await expect(titles(page)).toHaveText(['Ulysses', 'Dune', 'Beloved', 'Emma']);
+  await expect(page.locator('#left')).toHaveText('3 of 4 left to read');
+  await page.getByLabel('Remove Ulysses').click();
+  await expect(titles(page)).toHaveText(['Dune', 'Beloved', 'Emma']);
+  await expect(page.locator('#left')).toHaveText('2 of 3 left to read');
 });
 
 test('E7 A read book can be rated, and its stars are not struck through or hidden', async ({ page }) => {
@@ -141,4 +225,27 @@ test('I2 Click stars on several books quickly → every stored rating matches it
   for (const [title, n] of Object.entries(want)) await expectStars(page, title, n);
   const byTitle = Object.fromEntries((await stored(page)).map((b) => [b.title, b.rating]));
   expect(byTitle).toEqual(want);
+});
+
+test('A1 Keyboard: Tab reaches each star, Enter or Space rates, and focus stays on the star even when the row moves', async ({ page }) => {
+  await seed(page, mixed, '1');
+  // Order: Ulysses, Dune, Beloved, Emma. Tab from "Read Emma" through Emma's stars.
+  await page.getByLabel('Read Emma').focus();
+  for (let n = 1; n <= 5; n++) {
+    await page.keyboard.press('Tab');
+    await expect(star(page, 'Emma', n)).toBeFocused();
+  }
+  await page.keyboard.press('Shift+Tab'); // star 4
+  await expect(star(page, 'Emma', 4)).toBeFocused();
+  await page.keyboard.press('Enter');
+  // Emma moves up to second place; focus follows it.
+  await expect(titles(page)).toHaveText(['Ulysses', 'Emma', 'Dune', 'Beloved']);
+  await expectStars(page, 'Emma', 4);
+  await expect(star(page, 'Emma', 4)).toBeFocused();
+  await page.keyboard.press('Tab'); // star 5
+  await page.keyboard.press('Space');
+  // Tied with Ulysses at 5, Emma was added first, so it moves to the top.
+  await expect(titles(page)).toHaveText(['Emma', 'Ulysses', 'Dune', 'Beloved']);
+  await expectStars(page, 'Emma', 5);
+  await expect(star(page, 'Emma', 5)).toBeFocused();
 });

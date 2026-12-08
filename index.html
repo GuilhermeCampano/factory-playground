@@ -20,6 +20,7 @@
   .stars button { padding: 2px 3px; border: 0; background: none; font-size: 22px; line-height: 1; color: #6b675f; }
   .stars button[data-filled] { color: #a35400; }
   li .remove { margin-left: auto; }
+  #sort-row { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
   #left { margin: 0 0 12px; overflow-wrap: anywhere; }
   #left:empty { margin: 0; }
 </style>
@@ -33,11 +34,19 @@
     <button>Add</button>
   </form>
   <p id="left" aria-live="polite"></p>
+  <label id="sort-row"><input id="sort" type="checkbox"> Sort by rating</label>
   <ul id="books"></ul>
 </main>
 <script type="module">
-import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating } from './src/list.js';
+import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating, byRating } from './src/list.js';
 let list = JSON.parse(localStorage.getItem('books') || '[]');
+const sort = document.getElementById('sort');
+sort.checked = localStorage.getItem('sortByRating') === '1';
+sort.onchange = () => {
+  if (sort.checked) localStorage.setItem('sortByRating', '1');
+  else localStorage.removeItem('sortByRating');
+  render();
+};
 const save = () => { localStorage.setItem('books', JSON.stringify(list)); render(); };
 function render() {
   const left = document.getElementById('left');
@@ -45,7 +54,8 @@ function render() {
   const ul = document.getElementById('books');
   // Remember which row control had focus, so keyboard users keep their place after the rows are rebuilt.
   const focused = ul.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
-  ul.replaceChildren(...list.map((b) => {
+  const shown = sort.checked ? byRating(list) : list;
+  ul.replaceChildren(...shown.map((b) => {
     const li = document.createElement('li');
     li.className = b.read ? 'read' : '';
     const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: b.read });
