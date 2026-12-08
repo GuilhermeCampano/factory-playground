@@ -29,7 +29,7 @@ A pure function in `src/list.js` turns the list into a status line: "N of M left
 
 ## Tasks
 - [x] 1 `src/list.js` – export `leftToRead(list)`. It returns `''` for an empty list, `'All read'` when every book has `read === true`, and `` `${unread} of ${total} left to read` `` otherwise. A book counts as unread unless `read === true`. – Keeps the copy and rules in one tested place.
-- [ ] 2 `src/list.test.js` – add tests for empty, one unread, one read, mixed, all read, and a book missing `read`. – Proves AC1–AC3 and the bad-data cases.
+- [x] 2 `src/list.test.js` – add tests for empty, one unread, one read, mixed, all read, and a book missing `read`. – Proves AC1–AC3 and the bad-data cases.
 - [ ] 3 `index.html` – add a `<p id="left" aria-live="polite">` between the form and `<ul id="books">`. Set its `textContent` from `leftToRead(list)` inside `render()`, and hide it (`hidden`) when the text is empty. – Delivers AC1–AC5 on the page.
 
 ## QA matrix
