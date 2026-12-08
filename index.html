@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading list</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; background: #f6f5f2; color: #1d1c1a; }
+  main { max-width: 560px; margin: 0 auto; padding: 32px 20px; }
+  h1 { font-size: 28px; margin: 0 0 16px; }
+  form { display: flex; gap: 8px; margin-bottom: 20px; }
+  input[type=text] { flex: 1; font: inherit; padding: 10px 12px; border: 1px solid #c9c6bf; border-radius: 8px; }
+  button { font: inherit; padding: 10px 14px; border-radius: 8px; border: 1px solid #c9c6bf; background: #fff; cursor: pointer; }
+  ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  li { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 10px; padding: 10px 12px; }
+  li.read span { text-decoration: line-through; color: #6b675f; }
+  li span { flex: 1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Reading list</h1>
+  <form id="add">
+    <label for="title" class="visually-hidden" style="position:absolute;left:-9999px">Book title</label>
+    <input id="title" type="text" placeholder="Add a book" autocomplete="off">
+    <button>Add</button>
+  </form>
+  <ul id="books"></ul>
+</main>
+<script type="module">
+import { addBook, toggleRead, removeBook } from './src/list.js';
+let list = JSON.parse(localStorage.getItem('books') || '[]');
+const save = () => { localStorage.setItem('books', JSON.stringify(list)); render(); };
+function render() {
+  const ul = document.getElementById('books');
+  ul.replaceChildren(...list.map((b) => {
+    const li = document.createElement('li');
+    li.className = b.read ? 'read' : '';
+    const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: b.read });
+    box.setAttribute('aria-label', `Read ${b.title}`);
+    box.onchange = () => { list = toggleRead(list, b.id); save(); };
+    const title = Object.assign(document.createElement('span'), { textContent: b.title });
+    const del = Object.assign(document.createElement('button'), { textContent: 'Remove' });
+    del.setAttribute('aria-label', `Remove ${b.title}`);
+    del.onclick = () => { list = removeBook(list, b.id); save(); };
+    li.append(box, title, del);
+    return li;
+  }));
+}
+document.getElementById('add').onsubmit = (e) => {
+  e.preventDefault();
+  const input = document.getElementById('title');
+  list = addBook(list, input.value);
+  input.value = '';
+  save();
+};
+render();
+</script>
+</body>
+</html>
