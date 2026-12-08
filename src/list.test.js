@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addBook, toggleRead, removeBook, leftToRead } from './list.js';
+import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating, byRating } from './list.js';
 
 test('adds a book, trimmed and unread', () => {
   const [b] = addBook([], '  Dune ');
@@ -48,4 +48,154 @@ test('E2 One read book → "All read"', () => {
 test('P1 1,000 books → the line is correct', () => {
   const list = Array.from({ length: 1000 }, (_, i) => ({ id: String(i), title: `Book ${i}`, read: i % 4 === 0 }));
   assert.equal(leftToRead(list), '750 of 1000 left to read');
+});
+
+// Rating and sort (#5)
+const rated = (...ratings) =>
+  ratings.map((r, i) => {
+    const b = { id: `r${i}`, title: `Rated ${i}`, read: false };
+    if (r !== undefined) b.rating = r;
+    return b;
+  });
+const ids = (list) => list.map((b) => b.id);
+
+test('H1 setRating(list, id, 4) sets rating 4, leaves others and the input untouched', () => {
+  const list = rated(undefined, undefined, 2);
+  const before = structuredClone(list);
+  const out = setRating(list, 'r1', 4);
+  assert.notEqual(out, list);
+  assert.equal(out[1].rating, 4);
+  assert.deepEqual(out[0], before[0]);
+  assert.deepEqual(out[2], before[2]);
+  assert.deepEqual(list, before);
+});
+
+test('H2 setRating(list, id, null) on a book rated 4 removes the rating key and keeps other fields', () => {
+  const list = rated(4, 1);
+  const out = setRating(list, 'r0', null);
+  assert.equal('rating' in out[0], false);
+  assert.deepEqual(out[0], { id: 'r0', title: 'Rated 0', read: false });
+  assert.equal(list[0].rating, 4);
+  assert.deepEqual(out[1], list[1]);
+});
+
+test('H3 byRating on 3a, unrated, 5, 3b → 5, 3a, 3b, unrated; input order unchanged', () => {
+  const list = rated(3, undefined, 5, 3);
+  const out = byRating(list);
+  assert.deepEqual(ids(out), ['r2', 'r0', 'r3', 'r1']);
+  assert.deepEqual(ids(list), ['r0', 'r1', 'r2', 'r3']);
+});
+
+test('H4 setRating with 1..5 stores exactly that number', () => {
+  for (const v of [1, 2, 3, 4, 5]) {
+    assert.equal(setRating(rated(undefined), 'r0', v)[0].rating, v);
+  }
+});
+
+test('F1 setRating with an invalid value returns the same list, unchanged', () => {
+  const list = rated(2, undefined);
+  const before = structuredClone(list);
+  for (const v of [0, 6, -1, 2.5, '3', NaN, Infinity, true, undefined]) {
+    assert.equal(setRating(list, 'r0', v), list, `value ${String(v)}`);
+    assert.equal(setRating(list, 'r1', v), list, `value ${String(v)}`);
+  }
+  assert.deepEqual(list, before);
+});
+
+test('F2 setRating with an unknown id changes no book', () => {
+  const list = rated(2, undefined);
+  const before = structuredClone(list);
+  const out = setRating(list, 'nope', 4);
+  assert.deepEqual(out, before);
+  assert.deepEqual(list, before);
+});
+
+test('F3 ratingOf reads bad values as null and a valid 3 as 3', () => {
+  for (const r of [7, 0, '3', 2.5, null, true]) {
+    assert.equal(ratingOf({ id: 'a', title: 'A', rating: r }), null, `rating ${String(r)}`);
+  }
+  assert.equal(ratingOf({ id: 'a', title: 'A' }), null);
+  assert.equal(ratingOf({ id: 'a', title: 'A', rating: 3 }), 3);
+});
+
+test('F4 byRating puts a valid 2 before stored 7 and "3", which follow in added order', () => {
+  const list = rated(7, '3', 2);
+  assert.deepEqual(ids(byRating(list)), ['r2', 'r0', 'r1']);
+});
+
+test('F5 byRating does not change bad stored values', () => {
+  const list = rated(7, 2);
+  const out = byRating(list);
+  assert.equal(list[0].rating, 7);
+  assert.equal(out.find((b) => b.id === 'r0').rating, 7);
+});
+
+test('E1 byRating([]) → a new empty array', () => {
+  const list = [];
+  const out = byRating(list);
+  assert.deepEqual(out, []);
+  assert.notEqual(out, list);
+});
+
+test('E2 One book, rated or not → a one-item list with the same book', () => {
+  for (const list of [rated(4), rated(undefined)]) {
+    const out = byRating(list);
+    assert.equal(out.length, 1);
+    assert.equal(out[0], list[0]);
+  }
+});
+
+test('E3 All books unrated → added order', () => {
+  assert.deepEqual(ids(byRating(rated(undefined, undefined, undefined))), ['r0', 'r1', 'r2']);
+});
+
+test('E4 All books rated the same → added order', () => {
+  assert.deepEqual(ids(byRating(rated(3, 3, 3, 3))), ['r0', 'r1', 'r2', 'r3']);
+});
+
+test('E5 setRating(list, id, null) on an unrated book → still no rating, nothing else changes', () => {
+  const list = rated(undefined, 5);
+  const before = structuredClone(list);
+  const out = setRating(list, 'r0', null);
+  assert.equal('rating' in out[0], false);
+  assert.deepEqual(out, before);
+  assert.deepEqual(list, before);
+});
+
+test('E6 A read book can be rated and keeps read: true and its title', () => {
+  const list = [{ id: 'a', title: 'Dune', read: true }];
+  assert.deepEqual(setRating(list, 'a', 5)[0], { id: 'a', title: 'Dune', read: true, rating: 5 });
+});
+
+test('E7 setRating replaces a bad stored "3" with the number 3', () => {
+  const out = setRating(rated('3'), 'r0', 3);
+  assert.equal(out[0].rating, 3);
+  assert.equal(typeof out[0].rating, 'number');
+});
+
+test('I1 Rating again replaces the value; repeating the same value is idempotent', () => {
+  const list = rated(undefined);
+  assert.equal(setRating(setRating(list, 'r0', 4), 'r0', 2)[0].rating, 2);
+  const once = setRating(list, 'r0', 4);
+  assert.deepEqual(setRating(once, 'r0', 4), once);
+});
+
+test('P1 byRating on 1,000 books with mixed and bad ratings → stable order in under 50 ms', () => {
+  const values = [1, 2, 3, 4, 5, undefined, 7, '3', 2.5, null, 0];
+  const list = Array.from({ length: 1000 }, (_, i) => {
+    const b = { id: String(i), title: `Book ${i}`, read: false };
+    const r = values[i % values.length];
+    if (r !== undefined) b.rating = r;
+    return b;
+  });
+  const start = performance.now();
+  const out = byRating(list);
+  const ms = performance.now() - start;
+  assert.ok(ms < 50, `took ${ms} ms`);
+  assert.equal(out.length, 1000);
+  for (let i = 1; i < out.length; i++) {
+    const a = ratingOf(out[i - 1]) ?? 0;
+    const b = ratingOf(out[i]) ?? 0;
+    assert.ok(a > b || (a === b && Number(out[i - 1].id) < Number(out[i].id)), `order at ${i}`);
+  }
 });
