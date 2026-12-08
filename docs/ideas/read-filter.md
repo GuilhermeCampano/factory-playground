@@ -1,6 +1,6 @@
 # Filter by read status (read-filter)
 Idea: Filter the list: let me switch between All, To read and Read, and remember my choice.
-Status: step 3 done (brief). Next: screens.
+Status: step 4 done (screens). Next: data and contracts.
 
 ## Brief
 **Problem.** Once the list is longer than a screen, the books I still want to read are mixed in with the ones I've finished. To pick my next book I scroll past everything I've already read.
@@ -25,6 +25,34 @@ Status: step 3 done (brief). Next: screens.
 - #6 and #7 edit the same part of `index.html`, so the page story has to wait for #7 to avoid a merge conflict.
 - A bad stored value must not break the page; it falls back to All.
 ## Screens
+One screen, the list. There are no mockups; the options were described in words (Decision 2).
+
+**Options considered.**
+- **A. Segmented switch (chosen).** Three joined buttons above the list: a native radio group, one click to switch, all options visible, arrow keys and screen readers work out of the box.
+- **B. "Show" dropdown.** Compact, but hides the options and takes two clicks.
+- **C. Tabs.** Looks like A, but needs hand-written tab roles and arrow-key handling for the same result.
+
+**Chosen design.**
+- **Control:**
+  - Sits between the status line and the list, in the same row as the coming "Sort by rating" checkbox (#7).
+  - A `fieldset` with the legend "Show" (hidden visually, read by screen readers), holding three radios styled as joined buttons: **All**, **To read**, **Read**.
+  - The selected one looks pressed. All is selected on a first visit.
+- **What each option shows:**
+  - All: every book.
+  - To read: books not marked read (including old books with no `read` field).
+  - Read: books marked read.
+  - Added order is kept; with #7's sort on, the visible books are sorted.
+- **Status line:** unchanged. It counts every book whichever option is selected ("3 of 10 left to read").
+- **Empty view** (books exist, none match):
+  - To read shows "Nothing left to read."
+  - Read shows "No books read yet."
+  - The message sits where the list would be.
+- **Empty list** (no books at all): the control still shows, with All selected; no message, the same as today.
+- **Adding a book while "Read" is selected:** the filter switches to All (and that is saved), so the new book is visible.
+- **Ticking or unticking a book:** it leaves the current view right away if it no longer matches; the status line announces the new count.
+- **Phone:** the three options fit in one row at 320px. When #7's checkbox shares the row, the row wraps, the switch on top.
+- **Desktop:** the switch and the sort checkbox sit side by side above the list.
+- **No loading, failed or signed-out states** (local data only).
 ## Architecture
 ## Data and contracts
 ## Stories
@@ -33,5 +61,9 @@ Status: step 3 done (brief). Next: screens.
 The owner delegated every decision for this run; each answer below is the recommended option, taken on their behalf.
 
 1. Go, smaller, or drop? → Go, as described. A one-state "Hide read" checkbox was the cheaper option, but a three-way switch costs about the same and is what was asked for. Worth it once a list is longer than a screen.
+2. Which control? → A segmented switch (native radio group) labelled All / To read / Read, above the list, beside the coming sort toggle. A dropdown or tabs were rejected.
+3. What does the status line count? → Every book, whichever view is shown. This matches the issue-1 spec.
+4. What does an empty view say? → To read shows "Nothing left to read."; Read shows "No books read yet."; an empty list stays as it is today.
+5. What happens when you add a book while "Read" is selected? → The filter switches to All (and is saved), so the new book doesn't seem to vanish.
 
 ## Open questions
