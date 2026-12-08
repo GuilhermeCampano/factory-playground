@@ -29,10 +29,15 @@ test('H3 No books → the line is empty, with no visible space', async ({ page }
 
 test('H4 Add a book, tick it, untick it, remove it → the line updates after each step without a reload', async ({ page }) => {
   await page.goto('/');
+  await expect(line(page)).toHaveAttribute('aria-live', 'polite');
+  // Mark the live region so we can prove render() keeps the same element, not a new one.
+  await line(page).evaluate((el) => { el.dataset.original = 'yes'; });
   await add(page, 'Dune');
   await expect(line(page)).toHaveText('1 of 1 left to read');
   await page.getByLabel('Read Dune').check();
   await expect(line(page)).toHaveText('All read');
+  await expect(line(page)).toHaveAttribute('aria-live', 'polite');
+  await expect(line(page)).toHaveAttribute('data-original', 'yes');
   await page.getByLabel('Read Dune').uncheck();
   await expect(line(page)).toHaveText('1 of 1 left to read');
   await page.getByLabel('Remove Dune').click();
