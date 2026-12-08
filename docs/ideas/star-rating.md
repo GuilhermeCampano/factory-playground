@@ -1,6 +1,6 @@
 # Star ratings and sort by rating (star-rating)
 Idea: let me give each book a 1–5 star rating and sort the list by it
-Status: 6. Stories (order to confirm)
+Status: 7. Hand-off
 
 ## Brief
 **Problem.** The list remembers what I want to read and what I've read, but not what I thought of it. Once a list grows, I can't see my favourites at a glance.
@@ -56,6 +56,8 @@ One screen, the list.
 4. How is the rating stored? → Optional `rating` field (whole number 1–5) on each book; missing means unrated.
 5. (Routine, settled) Unrated books go last when sorted; ties keep added order; invalid stored values count as unrated.
 
+6. Story order and first release? → 1 → 2 → 3 as a chain, all three in the first release.
+7. Merge the brief before the issues? → No, straight to the issues; the owner merges the brief PR later.
+
 ## Open questions
-- Story order and first release.
-- Merge this brief before the issues, or go straight to the issues.
+None.
