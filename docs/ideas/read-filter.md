@@ -1,6 +1,6 @@
 # Filter by read status (read-filter)
 Idea: Filter the list: let me switch between All, To read and Read, and remember my choice.
-Status: step 4 done (screens). Next: data and contracts.
+Status: step 6 done (data and contracts). Next: stories.
 
 ## Brief
 **Problem.** Once the list is longer than a screen, the books I still want to read are mixed in with the ones I've finished. To pick my next book I scroll past everything I've already read.
@@ -54,7 +54,15 @@ One screen, the list. There are no mockups; the options were described in words 
 - **Desktop:** the switch and the sort checkbox sit side by side above the list.
 - **No loading, failed or signed-out states** (local data only).
 ## Architecture
+Not needed. The change stays inside `src/list.js` (one pure function) and the page script in `index.html`, the same two parts as today.
+
 ## Data and contracts
+- **Choice:** the filter choice is stored under its own localStorage key, `filter`.
+  - `"unread"` means To read, `"read"` means Read; absent means All. Choosing All removes the key.
+  - Any other stored value (unknown string, garbage) reads as All and does not break the page.
+- **Books:** the book shape is unchanged. A book counts as read only when `read === true`, so a missing or non-boolean `read` counts as To read. This matches `leftToRead`.
+- **Contract:** a new pure function in `src/list.js`, `byStatus(list, filter)`. It returns the books matching `'unread'` or `'read'`, keeps their order and does not change the input. Any other `filter` returns every book.
+- No API, money, sign-in, limits or infrastructure.
 ## Stories
 
 ## Decisions (numbered, newest last: question → answer)
@@ -65,5 +73,7 @@ The owner delegated every decision for this run; each answer below is the recomm
 3. What does the status line count? → Every book, whichever view is shown. This matches the issue-1 spec.
 4. What does an empty view say? → To read shows "Nothing left to read."; Read shows "No books read yet."; an empty list stays as it is today.
 5. What happens when you add a book while "Read" is selected? → The filter switches to All (and is saved), so the new book doesn't seem to vanish.
+6. How is the choice stored? (data; normally the owner's call, taken on their behalf this run) → A localStorage key, `filter`, holding `"unread"` or `"read"`; absent or unknown means All. It mirrors `sortByRating` from the star-rating idea.
+7. What counts as read? → Only `read === true`; anything else is To read, the same rule as `leftToRead`.
 
 ## Open questions
