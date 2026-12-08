@@ -1,6 +1,6 @@
 # Export and import the reading list (export-import)
 Idea: Export my reading list to a JSON file and import it back, so I can move it to another browser.
-Status: 7. Stories
+Status: 8. Hand-off
 
 ## Brief
 **Problem.** The list lives only in this browser's localStorage. If someone moves to a new browser or computer, or clears site data, the list is gone and has to be typed in again.
@@ -114,6 +114,47 @@ Skipped. The change stays inside the one front end and adds no new parts or serv
 - There is no API, sign-in, money or infrastructure involved.
 
 ## Stories
+### 1. Export and import logic
+Pure functions in `src/list.js`, so every rule in Data and contracts is unit-tested and the UI story stays thin.
+
+The functions:
+- `exportBooks(list)` returns the file text.
+- `importBooks(list, text)` returns `{ list, added, duplicates, unreadable }`, or `null` when the file is refused.
+- `importMessage(result)` returns the status-line copy.
+
+Acceptance criteria:
+- Given a list with a rated and an unrated book, when `exportBooks(list)`, then it returns pretty-printed JSON `{ "version": 1, "books": [...] }` holding each book exactly as stored.
+- Given an empty list, when `importBooks(list, exportBooks(books))`, then the result list equals `books` and `added` is the number of books.
+- Given text that is not JSON, a bare array, an object without `books`, or `version` other than `1`, when `importBooks`, then it returns `null`.
+- Given a file with a book whose id is in the list, and one whose title matches a listed title in different case or with spaces, when `importBooks`, then both are skipped, `duplicates` is 2, and the existing books are unchanged.
+- Given a file listing the same title twice, when `importBooks` into an empty list, then only the first is added.
+- Given entries with an empty title, a non-string title, or a non-object, when `importBooks`, then they are skipped and counted in `unreadable`.
+- Given an entry with `rating: 9`, `read: "yes"`, no id, and an extra field, when `importBooks`, then it is added as unrated, unread, with a fresh id and no extra field.
+- Given the input list, when `importBooks` runs, then the input list is not mutated.
+- Given results, when `importMessage`, then it returns:
+  - "Added 3 books." / "Added 1 book."
+  - "No new books in that file." when 0 were added.
+  - " 2 already in your list." and " 1 couldn't be read." appended only when those counts are above 0.
+  - "That file isn't a reading list export. Nothing changed." for `null`.
+
+Depends on: none.
+
+### 2. Export and Import buttons on the page
+Move the list to another browser in two clicks, using the design in Screens, option A.
+
+Acceptance criteria:
+- Given a list with books, when I click "Export list", then a file named `reading-list-YYYY-MM-DD.json` downloads and its content equals `exportBooks(list)`.
+- Given an empty list, then "Export list" is disabled. Given I add a book, then it is enabled.
+- Given an exported file and a fresh page with no saved list, when I click "Import list" and choose the file, then every book shows with its title, read state and rating, and the books survive a reload.
+- Given I import the same file again, then nothing is added and the status line says "No new books in that file. 3 already in your list."
+- Given a non-export file such as `notes.json`, when I import it, then the list is unchanged and the status line says "That file isn't a reading list export. Nothing changed."
+- Given storage is full (`localStorage.setItem` throws), when I import, then the page and the saved list are as before and the status line says "Couldn't save: this browser's storage is full. Nothing changed."
+- Given a phone width (375px), then both buttons are visible, nothing overflows, and the status line wraps.
+- Given a screen reader, then the result of an import is announced (`role="status"`).
+
+The e2e test (`e2e/export-import.spec.js`) covers the round trip, the repeat import and the refused file.
+
+Depends on: story 1. Note that open issues #6, #7 and #13 also edit `index.html`, so rebase on main before building.
 
 ## Decisions (numbered, newest last: question → answer)
 1. What exists? → Nothing for this yet. The list is one localStorage key, `books`, holding `{ id, title, read, rating? }`. Load and save are inline in `index.html`, and the pure functions are in `src/list.js`. There is no file input, download or validation code. Earlier briefs list sync as out of scope.
@@ -129,6 +170,8 @@ Skipped. The change stays inside the one front end and adds no new parts or serv
 6. What is the export file format? → `{ "version": 1, "books": [...] }`, with books written exactly as stored. Not a bare array, because any random JSON array would pass as one, and the version number lets a later format still read old files. Only books are exported, not view settings. (This is a data decision, taken under the owner's delegation.)
 7. How does Import decide a book is already in the list? → Skip the entry when its id matches a book in the list, or its title matches one ignoring case. Existing books are never changed. Matching on id alone would duplicate books that were typed by hand in both browsers. Cost: two different books with the same title can't both come in through an import, and the second can be added by hand. (This is a data decision, taken under the owner's delegation.)
 8. How are bad entries in an accepted file handled? → An entry without a usable title counts as unreadable and is skipped. A bad rating is dropped. A bad or missing id is replaced with a fresh one. `read` is `true` only when it is exactly `true`. (This is a data decision, taken under the owner's delegation.)
+9. How many stories, in what order, and what goes in the first release? → Two stories, as the owner asked: 1 (logic) → 2 (page), both in the first release. The status-line copy lives in `importMessage` in story 1, so it is unit-tested.
+10. Merge the brief before the issues? → No. The owner said to go straight to the issues after the PR opens, and never to merge.
 
 ## Open questions
 None yet.
