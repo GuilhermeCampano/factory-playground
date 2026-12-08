@@ -70,9 +70,11 @@ Impact: high. Each click writes a `rating` into the stored `books` data in local
 - `npm run e2e` → `status-line.spec.js` and the new `star-rating.spec.js` both pass.
 - `PORT=5190 npm run dev`, then open `http://localhost:5190` at 375px and 1280px wide → screenshots for H5, H6, A2 and A3.
 
+## Decisions from the owner
+1. Which stars are `aria-pressed`? → (a) Only the star equal to the current rating is `aria-pressed="true"`. All five are `"false"` on an unrated book (AC4, H4).
+2. What is the first star's name? → (a) "Rate <title> 1 star", with "stars" for 2–5 (AC4, H4).
+
 ## Assumptions
-- Only the star equal to the current rating is `aria-pressed="true"`, not every filled star. Pressing a pressed button un-presses it, which is exactly the clear rule, and a reader hears one pressed star, which is the rating. This answers the question "Which stars are pressed?".
-- The first star reads "Rate <title> 1 star", not "1 stars". The issue's "<n> stars" is read as a pattern, not literal copy. This answers the question "Singular for one star?".
 - "Phone width" means a viewport of 480px or less. The planner chose this.
 - The click rule stays in `index.html`, as the #5 spec decided ("clearing … is the page's job"). No new helper goes into `src/list.js`.
 - Focus stays on the clicked star after the redraw. The issue does not name it, but without it every keyboard rating drops focus to the page.
