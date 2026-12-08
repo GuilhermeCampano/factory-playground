@@ -1,6 +1,6 @@
 # Filter by read status (read-filter)
 Idea: Filter the list: let me switch between All, To read and Read, and remember my choice.
-Status: step 6 done (data and contracts). Next: stories.
+Status: step 7 done (stories). Next: hand-off.
 
 ## Brief
 **Problem.** Once the list is longer than a screen, the books I still want to read are mixed in with the ones I've finished. To pick my next book I scroll past everything I've already read.
@@ -64,6 +64,24 @@ Not needed. The change stays inside `src/list.js` (one pure function) and the pa
 - **Contract:** a new pure function in `src/list.js`, `byStatus(list, filter)`. It returns the books matching `'unread'` or `'read'`, keeps their order and does not change the input. Any other `filter` returns every book.
 - No API, money, sign-in, limits or infrastructure.
 ## Stories
+1. **Filter logic.** A pure `byStatus(list, filter)` in `src/list.js`, so the page story stays thin.
+   - Given books read, unread, read, unread, when `byStatus(list, 'unread')`, then only the two unread books come back, in added order.
+   - Given the same list, when `byStatus(list, 'read')`, then only the two read books come back, in added order.
+   - Given any list, when `byStatus(list, 'all')` or with an unknown filter (`undefined`, `'garbage'`), then every book comes back.
+   - Given a stored book with no `read` field (or `read: "yes"`), when `byStatus(list, 'unread')`, then it is included; with `'read'`, it is not.
+   - Given any list, when `byStatus` is called, then the input list is not changed.
+   - Given an empty list, when `byStatus` is called with any filter, then it returns an empty list.
+   Depends on: none.
+2. **Filter switch on the page.** Switch between All, To read and Read in one click, and find it as I left it.
+   - Given read and unread books, when I pick "To read", then only unread books show; when I pick "Read", only read books show; when I pick "All", every book shows.
+   - Given "To read" is picked, when I reload, then "To read" is still picked and the list is still filtered.
+   - Given a bad value stored under `filter`, when the page loads, then All is picked and every book shows.
+   - Given "To read" is picked, when I tick a book as read, then it leaves the list and the status line still counts every book ("2 of 3 left to read").
+   - Given "Read" is picked, when I add a book, then the filter switches to All and the new book shows.
+   - Given books but none unread, when I pick "To read", then "Nothing left to read." shows; given none read, when I pick "Read", then "No books read yet." shows.
+   - Given "Sort by rating" (#7) is on, when a filter is picked, then the visible books are filtered and then sorted.
+   - Given a screen reader, when I reach the switch, then it reads as a group named "Show" with three radio options; given a phone width of 320px, then the three options fit in one row.
+   Depends on: story 1, #7 (both edit the same row in `index.html`; doing them one after the other avoids a merge conflict).
 
 ## Decisions (numbered, newest last: question → answer)
 The owner delegated every decision for this run; each answer below is the recommended option, taken on their behalf.
@@ -75,5 +93,8 @@ The owner delegated every decision for this run; each answer below is the recomm
 5. What happens when you add a book while "Read" is selected? → The filter switches to All (and is saved), so the new book doesn't seem to vanish.
 6. How is the choice stored? (data; normally the owner's call, taken on their behalf this run) → A localStorage key, `filter`, holding `"unread"` or `"read"`; absent or unknown means All. It mirrors `sortByRating` from the star-rating idea.
 7. What counts as read? → Only `read === true`; anything else is To read, the same rule as `leftToRead`.
+8. Story order and first release? → Two stories, as the owner asked: logic (1), then the page (2), both in the first release. Story 2 also waits for #7.
+9. Merge the brief before the issues? → No. The owner said to go straight to the issues after opening the PR; nothing is merged in this run.
 
 ## Open questions
+None.
