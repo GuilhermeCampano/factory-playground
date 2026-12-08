@@ -1,6 +1,6 @@
 # Filter by read status (read-filter)
 Idea: Filter the list: let me switch between All, To read and Read, and remember my choice.
-Status: step 7 done (stories). Next: hand-off.
+Status: done. Parent #11; stories #12 → #13 (#13 also waits for #7). Brief PR #10, not merged.
 
 ## Brief
 **Problem.** Once the list is longer than a screen, the books I still want to read are mixed in with the ones I've finished. To pick my next book I scroll past everything I've already read.
