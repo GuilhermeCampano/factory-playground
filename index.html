@@ -31,13 +31,16 @@
   <ul id="books"></ul>
 </main>
 <script type="module">
-import { addBook, toggleRead, removeBook, leftToRead } from './src/list.js';
+import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating } from './src/list.js';
 let list = JSON.parse(localStorage.getItem('books') || '[]');
 const save = () => { localStorage.setItem('books', JSON.stringify(list)); render(); };
 function render() {
   const left = document.getElementById('left');
   left.textContent = leftToRead(list);
   const ul = document.getElementById('books');
+  // The list is redrawn from scratch, so remember which star had focus and give it back after.
+  const active = document.activeElement;
+  const focused = active && active.dataset && active.dataset.star ? { id: active.dataset.book, n: active.dataset.star } : null;
   ul.replaceChildren(...list.map((b) => {
     const li = document.createElement('li');
     li.className = b.read ? 'read' : '';
@@ -48,9 +51,28 @@ function render() {
     const del = Object.assign(document.createElement('button'), { textContent: 'Remove' });
     del.setAttribute('aria-label', `Remove ${b.title}`);
     del.onclick = () => { list = removeBook(list, b.id); save(); };
-    li.append(box, title, del);
+    const stars = document.createElement('div');
+    stars.className = 'stars';
+    stars.setAttribute('role', 'group');
+    stars.setAttribute('aria-label', `Rating for ${b.title}`);
+    const rating = ratingOf(b);
+    for (let n = 1; n <= 5; n++) {
+      const star = Object.assign(document.createElement('button'), { type: 'button', textContent: n <= (rating ?? 0) ? '★' : '☆' });
+      star.className = n <= (rating ?? 0) ? 'star filled' : 'star';
+      star.dataset.book = b.id;
+      star.dataset.star = String(n);
+      star.setAttribute('aria-label', `Rate ${b.title} ${n} ${n === 1 ? 'star' : 'stars'}`);
+      star.setAttribute('aria-pressed', String(n === rating));
+      star.onclick = () => { list = setRating(list, b.id, ratingOf(b) === n ? null : n); save(); };
+      stars.append(star);
+    }
+    li.append(box, title, stars, del);
     return li;
   }));
+  if (focused) {
+    const again = [...ul.querySelectorAll('button.star')].find((s) => s.dataset.book === focused.id && s.dataset.star === focused.n);
+    if (again) again.focus();
+  }
 }
 document.getElementById('add').onsubmit = (e) => {
   e.preventDefault();
