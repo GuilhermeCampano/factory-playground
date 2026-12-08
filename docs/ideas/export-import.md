@@ -1,6 +1,6 @@
 # Export and import the reading list (export-import)
 Idea: Export my reading list to a JSON file and import it back, so I can move it to another browser.
-Status: 5. Architecture
+Status: 7. Stories
 
 ## Brief
 **Problem.** The list lives only in this browser's localStorage. If someone moves to a new browser or computer, or clears site data, the list is gone and has to be typed in again.
@@ -71,8 +71,47 @@ The options were:
   - The status line is `role="status"`, so screen readers announce the result.
 
 ## Architecture
+Skipped. The change stays inside the one front end and adds no new parts or server:
+- Pure functions in `src/list.js`.
+- Wiring in `index.html`, using the browser's own download (a Blob plus `<a download>`) and file picker (`<input type="file">` with `file.text()`).
 
 ## Data and contracts
+**The export file** (new contract)
+- Format:
+  ```json
+  { "version": 1, "books": [ { "id": "lq3k9x2abc", "title": "Dune", "read": true, "rating": 5 } ] }
+  ```
+- Each book is written exactly as stored: `id`, `title`, `read`, and `rating` only when the book is rated.
+- The file is UTF-8 JSON, pretty-printed with 2-space indents, so it is readable and can be edited by hand.
+- Only the books are exported. View settings, such as the `sortByRating` toggle or a filter, are not.
+
+**Refusing a file.** The whole file is refused, and nothing changes, unless all of these hold:
+- it parses as JSON;
+- it is an object;
+- `version` is `1`;
+- `books` is an array.
+
+**Reading each entry**
+- **Title.** It must be a string that is not empty after trimming, or the entry counts as unreadable. The trimmed title is the one stored.
+- **Read.** `read` is `true` only if it is exactly `true`; anything else is `false`.
+- **Rating.** Kept only if `ratingOf` accepts it (a whole number from 1 to 5). Any other value is dropped, so the book is unrated.
+- **Id.** Kept if it is a non-empty string. Otherwise the book gets a fresh id, made the same way as in `addBook`.
+- **Other fields.** Unknown fields are dropped.
+
+**Merging**
+- An entry is skipped as "already in your list" if its `id` matches a book already in the list, or its title matches one ignoring case and surrounding spaces.
+- This check runs against the list as it grows, so duplicates inside the file are skipped too.
+- Existing books are never changed. A different read state or rating in the file is ignored.
+- New books are added at the end, in the file's order.
+
+**Storage**
+- The merged list is saved to the same `books` key, so localStorage itself is unchanged.
+- If `setItem` throws, for example because the quota is exceeded, the page keeps the list it had before the import.
+
+**Privacy and cost**
+- The file holds only titles, read states and ratings.
+- Nothing is sent over the network. The file goes wherever the user moves it.
+- There is no API, sign-in, money or infrastructure involved.
 
 ## Stories
 
@@ -87,6 +126,9 @@ The options were:
    - Export shows no message.
    - Import messages give the counts of books added, already in the list and unreadable.
    - Refused files and storage-full errors leave the list unchanged.
+6. What is the export file format? → `{ "version": 1, "books": [...] }`, with books written exactly as stored. Not a bare array, because any random JSON array would pass as one, and the version number lets a later format still read old files. Only books are exported, not view settings. (This is a data decision, taken under the owner's delegation.)
+7. How does Import decide a book is already in the list? → Skip the entry when its id matches a book in the list, or its title matches one ignoring case. Existing books are never changed. Matching on id alone would duplicate books that were typed by hand in both browsers. Cost: two different books with the same title can't both come in through an import, and the second can be added by hand. (This is a data decision, taken under the owner's delegation.)
+8. How are bad entries in an accepted file handled? → An entry without a usable title counts as unreadable and is skipped. A bad rating is dropped. A bad or missing id is replaced with a fresh one. `read` is `true` only when it is exactly `true`. (This is a data decision, taken under the owner's delegation.)
 
 ## Open questions
 None yet.
