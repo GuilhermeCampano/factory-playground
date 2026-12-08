@@ -1,0 +1,8 @@
+{
+  "repo": "GuilhermeCampano/factory-playground",
+  "base": "main",
+  "setup": "",
+  "verify": ["npm test"],
+  "devServer": "PORT=5190 npm run dev",
+  "dailyBudgetUsd": 10
+}
