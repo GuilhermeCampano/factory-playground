@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating, byRating } from './list.js';
+import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating, byRating, byStatus } from './list.js';
 
 test('adds a book, trimmed and unread', () => {
   const [b] = addBook([], '  Dune ');
@@ -198,4 +198,96 @@ test('P1 byRating on 1,000 books with mixed and bad ratings → stable order in 
     const b = ratingOf(out[i]) ?? 0;
     assert.ok(a > b || (a === b && Number(out[i - 1].id) < Number(out[i].id)), `order at ${i}`);
   }
+});
+
+// Filter by status (#12)
+const FILTERS = ['unread', 'read', 'all', undefined, null, '', 'garbage', 'Read', 'UNREAD', 1, {}];
+const UNKNOWN = [undefined, null, '', 'garbage', 'Read', 'UNREAD', 1, {}];
+
+test('H1 byStatus on read, unread, read, unread with "unread" → ids 1, 3', () => {
+  assert.deepEqual(ids(byStatus(books(true, false, true, false), 'unread')), ['1', '3']);
+});
+
+test('H2 byStatus on the same list with "read" → ids 0, 2', () => {
+  assert.deepEqual(ids(byStatus(books(true, false, true, false), 'read')), ['0', '2']);
+});
+
+test('H3 byStatus on the same list with "all" → ids 0, 1, 2, 3', () => {
+  assert.deepEqual(ids(byStatus(books(true, false, true, false), 'all')), ['0', '1', '2', '3']);
+});
+
+test('F1 byStatus with unknown filters → every book, in added order', () => {
+  const list = books(true, false, true, false);
+  for (const f of UNKNOWN) {
+    assert.deepEqual(ids(byStatus(list, f)), ['0', '1', '2', '3'], `filter ${String(f)}`);
+  }
+});
+
+test('F2 byStatus: no read field, "yes", 1, null, "true" → in "unread", not in "read"', () => {
+  const list = [{ id: 'a', title: 'A' }, ...['yes', 1, null, 'true'].map((read, i) => ({ id: `b${i}`, title: `B${i}`, read }))];
+  assert.deepEqual(ids(byStatus(list, 'unread')), ['a', 'b0', 'b1', 'b2', 'b3']);
+  assert.deepEqual(byStatus(list, 'read'), []);
+});
+
+test('F3 byStatus with no filter argument → every book', () => {
+  const list = books(true, false);
+  assert.deepEqual(ids(byStatus(list)), ['0', '1']);
+});
+
+test('E1 byStatus([]) → a new empty array for every filter', () => {
+  const list = [];
+  for (const f of ['unread', 'read', 'all', 'garbage']) {
+    const out = byStatus(list, f);
+    assert.deepEqual(out, [], `filter ${f}`);
+    assert.notEqual(out, list, `filter ${f}`);
+  }
+});
+
+test('E2 byStatus when every book is read → "unread" is [], "read" is every book', () => {
+  const list = books(true, true, true);
+  assert.deepEqual(byStatus(list, 'unread'), []);
+  assert.deepEqual(ids(byStatus(list, 'read')), ['0', '1', '2']);
+});
+
+test('E3 byStatus when no book is read → "read" is [], "unread" is every book', () => {
+  const list = books(false, false, false);
+  assert.deepEqual(byStatus(list, 'read'), []);
+  assert.deepEqual(ids(byStatus(list, 'unread')), ['0', '1', '2']);
+});
+
+test('E4 byStatus on one book → the same object when it matches, [] when not', () => {
+  const list = books(true);
+  assert.equal(byStatus(list, 'read')[0], list[0]);
+  assert.equal(byStatus(list, 'all')[0], list[0]);
+  assert.deepEqual(byStatus(list, 'unread'), []);
+});
+
+test('E5 byStatus always returns a new array holding the same book objects', () => {
+  const list = books(true, false, true, false);
+  for (const f of FILTERS) {
+    const out = byStatus(list, f);
+    assert.notEqual(out, list, `filter ${String(f)}`);
+    for (const b of out) assert.ok(list.includes(b), `filter ${String(f)}`);
+  }
+});
+
+test('I1 byStatus leaves the input unchanged and gives the same result twice', () => {
+  const list = [...books(true, false, true, false), { id: 'x', title: 'X' }, { id: 'y', title: 'Y', read: 'yes' }];
+  const before = structuredClone(list);
+  for (const f of FILTERS) {
+    const first = byStatus(list, f);
+    assert.deepEqual(list, before, `filter ${String(f)}`);
+    assert.deepEqual(byStatus(list, f), first, `filter ${String(f)}`);
+  }
+});
+
+test('P1 byStatus on 1,000 books, one in four read, with "unread" → 750 in added order in under 50 ms', () => {
+  const list = Array.from({ length: 1000 }, (_, i) => ({ id: String(i), title: `Book ${i}`, read: i % 4 === 0 }));
+  const start = performance.now();
+  const out = byStatus(list, 'unread');
+  const ms = performance.now() - start;
+  assert.ok(ms < 50, `took ${ms} ms`);
+  assert.equal(out.length, 750);
+  for (let i = 1; i < out.length; i++) assert.ok(Number(out[i - 1].id) < Number(out[i].id), `order at ${i}`);
+  assert.ok(out.every((b) => b.read !== true));
 });

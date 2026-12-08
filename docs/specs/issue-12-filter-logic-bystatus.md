@@ -32,7 +32,7 @@ The read filter (#11, brief `docs/ideas/read-filter.md`) needs one tested rule f
 
 ## Tasks
 - [x] 1 `src/list.js`: export `byStatus(list, filter)`. For `'unread'` it returns a new array of the books where `read !== true`. For `'read'` it returns a new array of the books where `read === true`. For anything else it returns a shallow copy of `list`. Add a one-line comment on the read rule, like the existing helpers have. This is the single source of truth for AC1–AC6.
-- [ ] 2 `src/list.test.js`: import `byStatus` and add one test for each H, F, E, I and P row below. Name each test by its row id, as the existing tests are named. This proves the contract without a browser.
+- [x] 2 `src/list.test.js`: import `byStatus` and add one test for each H, F, E, I and P row below. Name each test by its row id, as the existing tests are named. This proves the contract without a browser.
 
 ## QA matrix
 - [ ] H1 `byStatus` on books read (0), unread (1), read (2), unread (3) with `'unread'` → ids 1, 3, in that order (check: unit)
