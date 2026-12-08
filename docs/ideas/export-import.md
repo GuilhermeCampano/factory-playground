@@ -1,6 +1,6 @@
 # Export and import the reading list (export-import)
 Idea: Export my reading list to a JSON file and import it back, so I can move it to another browser.
-Status: 8. Hand-off
+Status: done. Parent #16; stories #17 → #18. Brief PR #15 (not merged).
 
 ## Brief
 **Problem.** The list lives only in this browser's localStorage. If someone moves to a new browser or computer, or clears site data, the list is gone and has to be typed in again.
