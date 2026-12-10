@@ -13,8 +13,16 @@
   button { font: inherit; padding: 10px 14px; border-radius: 8px; border: 1px solid #c9c6bf; background: #fff; cursor: pointer; }
   ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
   li { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 10px; padding: 10px 12px; }
-  li.read span { text-decoration: line-through; color: #6b675f; }
-  li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  li.read .title { text-decoration: line-through; color: #6b675f; }
+  li .title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  li.has-details { align-items: flex-start; }
+  .cover { display: block; width: 40px; height: 60px; flex: none; border-radius: 6px; background: #e7e3da; object-fit: cover; }
+  .title-block { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .title-block .title { display: block; }
+  .details-line { font-size: 13px; line-height: 18px; color: #6b675f; }
+  .details-actions { display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .text-button { display: inline-flex; align-items: center; min-width: 24px; min-height: 24px; padding: 0; border: 0; border-radius: 4px; background: none; font: inherit; font-size: 13px; line-height: 18px; color: #1d1c1a; text-decoration: underline; cursor: pointer; }
+  .text-button:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
   .stars { display: flex; gap: 2px; flex: none; }
   .star { min-width: 28px; min-height: 28px; padding: 2px 4px; border: 0; border-radius: 6px; background: none; font-size: 20px; line-height: 1; color: #6b675f; }
   .star.filled { color: #b45309; }
@@ -50,7 +58,7 @@
 </main>
 <footer id="version"></footer>
 <script type="module">
-import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating, byRating } from './src/list.js';
+import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating, byRating, detailsOf, setDetails, coverUrl, workUrl, detailsLine } from './src/list.js';
 import { versionLine } from './src/version.js';
 import { API_URL } from './config.js';
 let list = JSON.parse(localStorage.getItem('books') || '[]');
@@ -63,6 +71,17 @@ sort.onchange = () => {
   else localStorage.removeItem('sortByRating');
   render();
 };
+// Set by Clear details: the id of the book whose read checkbox takes focus after the redraw.
+let focusReadOf = null;
+// The 40×60 placeholder box, for details with no cover or a cover that fails to load.
+const coverBox = () => Object.assign(document.createElement('div'), { className: 'cover' });
+function cover(details) {
+  const src = coverUrl(details.coverId);
+  if (src === null) return coverBox();
+  const img = Object.assign(document.createElement('img'), { className: 'cover', src, alt: '', loading: 'lazy', width: 40, height: 60 });
+  img.onerror = () => img.replaceWith(coverBox());
+  return img;
+}
 function render() {
   const left = document.getElementById('left');
   left.textContent = leftToRead(list);
@@ -77,8 +96,9 @@ function render() {
     li.className = b.read ? 'read' : '';
     const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: b.read });
     box.setAttribute('aria-label', `Read ${b.title}`);
+    box.dataset.book = b.id;
     box.onchange = () => { list = toggleRead(list, b.id); save(); };
-    const title = Object.assign(document.createElement('span'), { textContent: b.title });
+    const title = Object.assign(document.createElement('span'), { className: 'title', textContent: b.title });
     const del = Object.assign(document.createElement('button'), { textContent: 'Remove' });
     del.setAttribute('aria-label', `Remove ${b.title}`);
     del.onclick = () => { list = removeBook(list, b.id); save(); };
@@ -97,10 +117,34 @@ function render() {
       star.onclick = () => { list = setRating(list, b.id, ratingOf(b) === n ? null : n); save(); };
       stars.append(star);
     }
-    li.append(box, title, stars, del);
+    const details = detailsOf(b);
+    if (details === null) {
+      li.append(box, title, stars, del);
+      return li;
+    }
+    li.classList.add('has-details');
+    // The title block: the title, the details line (left out when empty), then the two text buttons.
+    const block = Object.assign(document.createElement('div'), { className: 'title-block' });
+    block.append(title);
+    const line = detailsLine(details);
+    if (line) block.append(Object.assign(document.createElement('div'), { className: 'details-line', textContent: line }));
+    const actions = Object.assign(document.createElement('div'), { className: 'details-actions' });
+    const link = Object.assign(document.createElement('a'), { className: 'text-button', href: workUrl(details.key), target: '_blank', rel: 'noopener noreferrer', textContent: 'View on Open Library' });
+    link.setAttribute('aria-label', `View ${b.title} on Open Library`);
+    const clear = Object.assign(document.createElement('button'), { type: 'button', className: 'text-button', textContent: 'Clear details' });
+    clear.setAttribute('aria-label', `Clear details for ${b.title}`);
+    clear.onclick = () => { list = setDetails(list, b.id, null); focusReadOf = b.id; save(); };
+    actions.append(link, clear);
+    block.append(actions);
+    li.append(box, cover(details), block, stars, del);
     return li;
   }));
-  if (focused) {
+  if (focusReadOf !== null) {
+    const id = focusReadOf;
+    focusReadOf = null;
+    const again = [...ul.querySelectorAll('input[type=checkbox]')].find((c) => c.dataset.book === id);
+    if (again) again.focus();
+  } else if (focused) {
     const again = [...ul.querySelectorAll('button.star')].find((s) => s.dataset.book === focused.id && s.dataset.star === focused.n);
     if (again) again.focus();
   }

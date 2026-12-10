@@ -7,7 +7,7 @@ epic: BOOK
 serves: [FR-7, FR-8, FR-9, NFR-2, NFR-4]
 impact: high
 impact_reason: Clear details writes the stored `books` in localStorage, and the rows load images from a third-party origin (Open Library covers)
-status: planned
+status: building
 baseline: 'bbbb8dd'
 review_round: 0
 updated: 2026-12-10
@@ -88,15 +88,15 @@ Open Library cover request from fixtures in `e2e/` (AD-4).
 - `scripts/screens.js` – seeds the list and routes covers before each screenshot
 
 ## Tasks
-- [ ] 1 `index.html` – import `detailsOf`, `setDetails`, `coverUrl`, `workUrl`, `detailsLine`; in `render()`, for a
+- [x] 1 `index.html` – import `detailsOf`, `setDetails`, `coverUrl`, `workUrl`, `detailsLine`; in `render()`, for a
   book with `detailsOf(b)`, add the cover (an `<img>` with `width=40 height=60 alt="" loading="lazy"`, or the
   placeholder box when `coverUrl` is `null`; on `error`, replace it with the placeholder) and wrap the title in a title
   block with the details line (`textContent`, left out when empty) and a line holding the View on Open Library link
   and the Clear details text button with their names; leave rows without details as they are – the row view (AC1–AC4,
   AC6, AC7)
-- [ ] 2 `index.html` – Clear details runs `setDetails(list, b.id, null)`, saves, and after the redraw focuses the read
+- [x] 2 `index.html` – Clear details runs `setDetails(list, b.id, null)`, saves, and after the redraw focuses the read
   checkbox of the book with that id (mark the checkbox with `data-book`); keep the star focus rule working – AC5
-- [ ] 3 `index.html` – CSS from DESIGN: `.cover` 40×60, 6 px radius, `flex: none`, background #e7e3da; title block
+- [x] 3 `index.html` – CSS from DESIGN: `.cover` 40×60, 6 px radius, `flex: none`, background #e7e3da; title block
   `flex: 1; min-width: 0; overflow-wrap: anywhere`; details line 13/18 #6b675f; text buttons (no border or background,
   underlined, 13 px, Ink, min 24×24, Focus outline) with a 16 px gap that wrap; the read strike-through on the title
   only; under 480 px the stars stay on their own line and Remove follows the title block – AC7, AC8
