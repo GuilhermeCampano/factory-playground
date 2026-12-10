@@ -21,7 +21,7 @@ Every factory feature should have something in the playground to work on before 
 | Owners | `owners`: GuilhermeCampano | set up |
 | Idea → epic → stories | a seed epic through `factory idea`, `factory ready` and the hand-off | waits: seed epic |
 | Features and journey runs | an epic feature with two or more stories | waits: seed epic |
-| Hand-off workflows | a screenshot-baseline refresh before hand-off | waits: next PR |
+| Hand-off workflows | `handoff-screens.yml` takes phone and desktop screenshots into `docs/screens/` when a story touches the page | set up; runs on the first UI story |
 | Deploys, health, version, rollback | `deploy.targets` `web`: workflow `pages-deploy.yml` to GitHub Pages, production only, `sha` input for rollback, smoke check in the run, `health` and `version` on `api/health` and `api/version` | set up; waits on Pages being switched on |
 | Projects mirror (OPS-06) | `project`: GitHub user Project 9 | set up; waits on a run on the owner's Mac (`gh auth refresh -s project`) |
 | Phone pushes | `FACTORY_NTFY_URL` on the owner's Mac | waits: a run on the owner's Mac |
