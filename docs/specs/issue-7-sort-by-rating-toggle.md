@@ -36,7 +36,7 @@ Since #6, books can be rated, but the list only shows them in the order they wer
 
 ## Tasks
 - [x] 1 `index.html`: import `byRating`. Add a controls row between `#left` and `#books` holding `<label><input type="checkbox" id="sort"> Sort by rating</label>`. On load, check it when `localStorage.getItem('sortByRating') === '1'`. On change, store `"1"` or remove the key, then `render()` without calling `save()`. In `render()`, draw rows from `view = sorted ? byRating(list) : list`. Keep `save()` writing `list`. The existing star focus restore already finds the star by book id and n, so make sure it still runs after the re-sort. Covers AC1 to AC6.
-- [ ] 2 `index.html` (CSS): style the controls row so it sits above the list with a gap, wraps on narrow screens (#13 will add its switch to the same row), and shows a visible focus ring on the checkbox. Keep the label clear of the `li span` rules. Covers E6 and A2.
+- [x] 2 `index.html` (CSS): style the controls row so it sits above the list with a gap, wraps on narrow screens (#13 will add its switch to the same row), and shows a visible focus ring on the checkbox. Keep the label clear of the `li span` rules. Covers E6 and A2.
 - [ ] 3 `e2e/sort-by-rating.spec.js`: add one Playwright test per `e2e` row below, named by row id, as in the existing spec files. This proves the story in a real browser.
 
 ## QA matrix
