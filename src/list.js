@@ -105,3 +105,53 @@ export function importMessage(result) {
   if (unreadable > 0) msg += ` ${unreadable} couldn't be read.`;
   return msg;
 }
+
+// Book details (BOOK, AD-2): { key, authors, year, coverId }, stored as data, never as addresses.
+const WORK_KEY = /^\/works\/OL\d+W$/;
+const isWorkKey = (key) => typeof key === 'string' && WORK_KEY.test(key);
+const isPositiveInt = (n) => Number.isInteger(n) && n > 0;
+
+// The details that check out, as a new object, or null when there are none or the key is missing or malformed.
+// Never rewrites the stored value.
+export function detailsOf(book) {
+  const d = book?.details;
+  if (d === null || typeof d !== 'object' || Array.isArray(d)) return null;
+  if (!isWorkKey(d.key)) return null;
+  const authors = Array.isArray(d.authors)
+    ? d.authors.filter((a) => typeof a === 'string' && a.length >= 1 && a.length <= 200).slice(0, 10)
+    : [];
+  const out = { key: d.key, authors };
+  if (Number.isInteger(d.year) && d.year >= 1 && d.year <= 9999) out.year = d.year;
+  if (isPositiveInt(d.coverId)) out.coverId = d.coverId;
+  return out;
+}
+
+// Stores what detailsOf returns for details, or removes the key when details is null.
+// An unknown id or details that don't check out leave the list as is.
+export function setDetails(list, id, details) {
+  const clean = details === null ? null : detailsOf({ details });
+  if (details !== null && clean === null) return list;
+  if (!list.some((b) => b.id === id)) return list;
+  return list.map((b) => {
+    if (b.id !== id) return b;
+    const { details: _old, ...rest } = b;
+    return clean === null ? rest : { ...rest, details: clean };
+  });
+}
+
+export function coverUrl(coverId) {
+  return isPositiveInt(coverId) ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg?default=false` : null;
+}
+
+export function workUrl(key) {
+  return isWorkKey(key) ? `https://openlibrary.org${key}` : null;
+}
+
+// "A, B and 3 more · 2016": up to two authors, then a count; a missing part is left out with its separator.
+export function detailsLine(details) {
+  if (!details) return '';
+  const authors = Array.isArray(details.authors) ? details.authors : [];
+  const names = authors.slice(0, 2).join(', ');
+  const who = authors.length > 2 ? `${names} and ${authors.length - 2} more` : names;
+  return [who, details.year].filter((p) => p !== undefined && p !== null && p !== '').join(' · ');
+}
