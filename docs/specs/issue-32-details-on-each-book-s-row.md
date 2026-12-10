@@ -9,7 +9,7 @@ impact: high
 impact_reason: Clear details writes the stored `books` in localStorage, and the rows load images from a third-party origin (Open Library covers)
 status: building
 baseline: 'bbbb8dd'
-review_round: 0
+review_round: 1
 updated: 2026-12-10
 ---
 # Details on each book's row (#32)
@@ -159,3 +159,13 @@ Open Library cover request from fixtures in `e2e/` (AD-4).
 - The screenshots now start from a seeded list instead of an empty one (AC10); later stories inherit that seed.
 - A book with details whose details line is empty still shows its cover and buttons (AC4): the issue doesn't name it,
   and hiding the buttons would leave no way to clear such details.
+
+## Review log
+
+### Round 1 · 2026-12-10
+Reviewers: builder: solo
+Findings:
+- N1 [nit] E4 'Clear details not on Remove's line' is read as: rows with details are top-aligned, Remove sits on the title's line, and Clear details starts below Remove's midline. The test asserts exactly that. (e2e/book-details-row.spec.js E4; index.html li.has-details) → posted
+- N2 [nit] F4 'no request to any origin but the page's own' is read as: every request must go to localhost. The API on 5191 is a second origin that the version footer already calls. (e2e/book-details-row.spec.js F4) → posted
+- D1 [deferred] P1's 1 s draw budget for 300 rows and 500 ms for rating the last one are wall-clock timings, so the test may flake on a slow CI runner. (e2e/book-details-row.spec.js P1) → logged as DW-2
+Fixed: the Builder patched its own findings before opening the PR
