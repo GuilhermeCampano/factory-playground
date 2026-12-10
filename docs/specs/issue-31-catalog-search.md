@@ -78,7 +78,7 @@ origins. Nothing on the page changes yet.
   caller's abort comes first, and maps each outcome to a result – one plain answer for every panel state.
 - [x] 2 `src/catalog.test.js` – one test per QA matrix row marked `unit`, named by its row id, using fake `fetch`
   functions that record their calls – proves the contract without the network.
-- [ ] 3 `docs/review/dependency-free.md` – reword the "no page loads … from another origin" rule as AC9 says, naming
+- [x] 3 `docs/review/dependency-free.md` – reword the "no page loads … from another origin" rule as AC9 says, naming
   AD-1 – so the reviewer doesn't flag the catalog search and covers.
 
 ## QA matrix
