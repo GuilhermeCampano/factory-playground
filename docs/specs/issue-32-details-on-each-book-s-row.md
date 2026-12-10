@@ -7,7 +7,7 @@ epic: BOOK
 serves: [FR-7, FR-8, FR-9, NFR-2, NFR-4]
 impact: high
 impact_reason: Clear details writes the stored `books` in localStorage, and the rows load images from a third-party origin (Open Library covers)
-status: verifying
+status: done
 baseline: 'bbbb8dd'
 review_round: 4
 updated: 2026-12-10
@@ -190,3 +190,10 @@ Findings:
 - D1 [deferred] P1's 1 s draw budget for 300 rows and 500 ms for rating the last one are wall-clock timings, so the test may flake on a slow CI runner (existing DW-2; round 3 moved the clock into the page but did not remove the flake risk). (e2e/book-details-row.spec.js:561) → logged as DW-3
 - D2 [deferred] The accessible name 'View Dune on Open Library' does not contain the visible text 'View on Open Library' (WCAG 2.5.3 Label in Name). The spec dictates these names (AC7/A1), so changing it means editing the spec. (index.html:133) → logged as DW-4
 Fixed: nothing
+
+## Run result
+
+Score: 27 / 27 passed
+PR: #41
+Evidence: .factory/evidence/32/evidence.json
+Fix rounds: 2
