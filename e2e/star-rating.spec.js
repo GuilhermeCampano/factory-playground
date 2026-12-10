@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './openlibrary.js';
 
 // Named .spec.js so `npm test` (node --test) does not pick these up. Run with `npm run e2e`.
 

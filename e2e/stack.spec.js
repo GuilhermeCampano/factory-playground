@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './openlibrary.js';
 
 // The web app and the API run as two services on two ports (playwright.config.js starts both).
 
