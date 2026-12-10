@@ -4,8 +4,17 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "test:web": "node --test 'src/*.test.js'",
+    "test:api": "node --test 'api/*.test.js'",
+    "check": "node scripts/check.js",
     "dev": "node dev.js",
-    "e2e": "playwright test"
+    "dev:api": "node api/server.js",
+    "dev:stack": "node scripts/dev-stack.js",
+    "e2e": "playwright test",
+    "factory": "scripts/factory.sh"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2"

@@ -1,6 +1,15 @@
+---
+format: factory/spec@1
+issue: '#6'
+title: Star buttons on each book
+impact: high
+impact_reason: 'Each click writes a `rating` into the stored `books` data in localStorage (a data write). Old and bad stored values must keep loading.'
+status: done
+baseline: 'b2a0c55'
+review_round: 0
+updated: 2026-12-10
+---
 # Star buttons on each book (#6)
-
-Impact: high. Each click writes a `rating` into the stored `books` data in localStorage (a data write). Old and bad stored values must keep loading.
 
 ## Why
 `ratingOf` and `setRating` exist since #5, but nothing on the page uses them yet. There is no way to rate a book. This story adds the five star buttons the brief (`docs/ideas/star-rating.md`) describes, so a book can be rated or cleared in one click.

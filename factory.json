@@ -1,8 +1,52 @@
 {
+  "$schema": "https://raw.githubusercontent.com/GuilhermeCampano/factory/main/schemas/factory.schema.json",
   "repo": "GuilhermeCampano/factory-playground",
   "base": "main",
-  "setup": "npm install --no-audit --no-fund",
-  "verify": ["npm test"],
-  "devServer": "PORT=5190 npm run dev",
-  "dailyBudgetUsd": 10
+  "port": 4401,
+  "owners": ["GuilhermeCampano"],
+  "setup": "npm ci --no-audit --no-fund",
+  "verify": [
+    "npm run check",
+    { "run": "npm run test:web", "paths": ["src/**", "index.html", "config.js"] },
+    { "run": "npm run test:api", "paths": ["api/**"] }
+  ],
+  "devServer": {
+    "services": [
+      {
+        "name": "api",
+        "run": "node api/server.js",
+        "env": { "WEB_ORIGIN": "http://localhost:{port:web}" },
+        "ready": "http://127.0.0.1:{port}/api/health"
+      },
+      {
+        "name": "web",
+        "run": "node dev.js",
+        "env": { "API_URL": "http://localhost:{port:api}" },
+        "ready": "http://127.0.0.1:{port}/"
+      }
+    ],
+    "timeoutSec": 60
+  },
+  "requiredChecks": ["web", "api", "e2e", "factory"],
+  "branch": "{type}/{code}-{slug}",
+  "context": [
+    { "path": "CLAUDE.md", "for": "how to run, test and change the app" },
+    { "path": "docs/product/", "for": "what the product is and how it looks, behaves and fits together" },
+    { "path": "docs/ideas/", "archive": true }
+  ],
+  "persistentFacts": [
+    "Never use port 5173 for any check: it is the owner's. The web app runs on 5190 and the API on 5191, or on the ports the factory gives them.",
+    "No runtime dependencies, in the web app or the API. @playwright/test is the only dev dependency.",
+    "Logic lives in src/ (web) and api/ (API) as plain functions with node:test tests next to them; index.html only wires them to the page."
+  ],
+  "review": {
+    "add": [{ "name": "dependency-free", "file": "docs/review/dependency-free.md" }]
+  },
+  "evidence": { "publish": ["board", "pr"] },
+  "highImpact": "stored reading-list data (localStorage), the API's routes and answers, CI and deploy workflows, factory.json",
+  "maxInFlight": 1,
+  "maxFixRounds": 2,
+  "dailyBudgetUsd": 10,
+  "cardBudgetUsd": 5,
+  "permissionMode": "auto"
 }

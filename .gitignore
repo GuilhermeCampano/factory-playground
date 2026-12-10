@@ -3,3 +3,4 @@ node_modules/
 .factory/
 test-results/
 playwright-report/
+.factory-bin/

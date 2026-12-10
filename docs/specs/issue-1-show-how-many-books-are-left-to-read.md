@@ -1,6 +1,15 @@
+---
+format: factory/spec@1
+issue: '#1'
+title: Show how many books are left to read
+impact: medium
+impact_reason: 'A new line of text users can see; it only reads the list and writes no data.'
+status: done
+baseline: '5318e74'
+review_round: 0
+updated: 2026-12-10
+---
 # Show how many books are left to read (#1)
-
-Impact: medium. A new line of text users can see; it only reads the list and writes no data.
 
 ## Why
 The page lists books but never says how much is left. A reader with a long list has to count the unticked boxes themselves.

@@ -1,6 +1,15 @@
+---
+format: factory/spec@1
+issue: '#12'
+title: 'Filter logic: byStatus'
+impact: low
+impact_reason: 'It adds one pure function to `src/list.js`. Nothing calls it yet, and it does not touch stored data, the page or any of the high-impact areas.'
+status: done
+baseline: '89b3b78'
+review_round: 0
+updated: 2026-12-10
+---
 # Filter logic: byStatus (#12)
-
-Impact: low. It adds one pure function to `src/list.js`. Nothing calls it yet, and it does not touch stored data, the page or any of the high-impact areas.
 
 ## Why
 The read filter (#11, brief `docs/ideas/read-filter.md`) needs one tested rule for which books show under All, To read and Read. Without it, the page story (#13) would put that rule in `index.html`, where it has no unit tests.
