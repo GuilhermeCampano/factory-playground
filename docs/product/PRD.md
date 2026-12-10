@@ -57,7 +57,7 @@ on, so it stays small and dependency-free.
 - NFR-2 Books saved before the book-details epic (BOOK), and books without details, load and behave exactly as
   before. If a book's stored details are malformed, the book shows without details and the stored value is left as
   it is until the reader picks a match or removes details. (BOOK)
-- NFR-3 The matches and the Keep just the title, Try again, Find details and Remove details buttons can be reached
+- NFR-3 The matches and the Skip details, Try again, Find details and Clear details buttons can be reached
   and used with Tab, Enter and Escape alone, and each has an accessible name that names its book. (BOOK)
 - NFR-4 Details are kept as data, never as addresses: a cover is a numeric Open Library cover id and a link is an
   Open Library work key (`/works/OL…W`); the page builds the image and link addresses from them, so a cover only ever
