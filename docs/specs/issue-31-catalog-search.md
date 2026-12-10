@@ -9,7 +9,7 @@ impact: low
 impact_reason: A new pure module the page doesn't call yet, plus a review-lens note; no stored data, API route, workflow or factory.json changes.
 status: building
 baseline: '38653a6'
-review_round: 0
+review_round: 1
 updated: 2026-12-10
 ---
 # Catalog search (#31)
@@ -130,3 +130,12 @@ origins. Nothing on the page changes yet.
   `{ signal }`. AD-1's "takes `fetch` as an argument" holds for the tests.
 - A match's `title` is Open Library's `title` as sent, not trimmed or length-capped. The panel shows it as text, and
   AD-3 names no limit.
+
+## Review log
+
+### Round 1 · 2026-12-10
+Reviewers: builder: solo
+Findings:
+- B1 [blocker] `scripts/build-site.test.js` lists every file the site build ships, and `npm test` failed once `src/catalog.js` existed. Patched by adding `./src/catalog.js` to the list. The spec's code map does not name this file. (scripts/build-site.test.js:22) → fixed
+- N1 [nit] A `timeoutMs` above 2^31−1 ms is treated by Node's `setTimeout` as 1 ms, so the search would time out at once. No caller passes one; the default is 8000. (src/catalog.js:39) → posted
+Fixed: the Builder patched its own findings before opening the PR
