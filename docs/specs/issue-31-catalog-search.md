@@ -7,7 +7,7 @@ epic: BOOK
 serves: [FR-2, FR-5, FR-11, NFR-1, NFR-4]
 impact: low
 impact_reason: A new pure module the page doesn't call yet, plus a review-lens note; no stored data, API route, workflow or factory.json changes.
-status: planned
+status: building
 baseline: '38653a6'
 review_round: 0
 updated: 2026-12-10
