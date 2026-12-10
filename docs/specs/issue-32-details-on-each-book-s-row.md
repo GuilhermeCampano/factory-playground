@@ -9,7 +9,7 @@ impact: high
 impact_reason: Clear details writes the stored `books` in localStorage, and the rows load images from a third-party origin (Open Library covers)
 status: verifying
 baseline: 'bbbb8dd'
-review_round: 2
+review_round: 3
 updated: 2026-12-10
 ---
 # Details on each book's row (#32)
@@ -177,3 +177,9 @@ Findings:
 - N2 [nit] I3 clicks the same detached button twice in one evaluate, not the second press on a redrawn row as the spec describes. It proves the handler is idempotent only. (e2e/book-details-row.spec.js:296) → posted
 - N3 [nit] The screenshot waitForFunction passes vacuously if a cover 404s and is swapped for the placeholder. The script also imports the test-runner module just to reach the routing helper. (scripts/screens.js:38) → posted
 Fixed: nothing
+
+### Round 3 · 2026-12-10
+Reviewers: verifier
+Findings:
+- none
+Fixed: This message listed no items, so I treated it as the retry of V1, the P1 timing flake that the last run left unfixed. The fix is pushed to PR #41 (commit d668d5b). The new timing has not been run in a browser yet. **What changed in P1 (`e2e/book-details-row.spec.js`):** - **Draw:** the 1 s check now uses the page's own `performance.now()`, which counts from the start of the navigation. A `waitForFunction` polls on each animation frame and reads the clock as soon as there are 300 rows. - **Rating:** the 500 ms check now runs in one `page.evaluate`. It clicks the "Rate Book 299 4 stars" button and reads the time around the click. `render()` redraws during the click, so the redrawn star must already show `aria-pressed="true"`. The test runner's round trips under a parallel run no longer count toward either budget. The budgets themselves (1 s and 500 ms) are unchanged, and a closing Playwright check still confirms the star shows as pressed. **Verify:** - `npm run check`: passed (24 files, all right). - `npm run test:web`: 116 passed, 0 failed. - `npm run test:api`: not run, because nothing under `api/` changed. - `npm run e2e`: not run, as the build skill leaves browser tests to the Verifier.
