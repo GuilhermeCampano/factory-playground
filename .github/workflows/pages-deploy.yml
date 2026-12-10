@@ -1,0 +1,100 @@
+# Production deploy of the web app to GitHub Pages (https://guilhermecampano.github.io/factory-playground/).
+# Production only, like Saolora: there is no staging. The factory starts it from its Deploy page
+# (factory.json deploy.targets "web") with `sha`, and again with an earlier `sha` to roll back.
+# It can also be started by hand from Actions → Deploy web → Run workflow.
+#
+# Production is web only: scripts/build-site.js writes the API's two GET routes the page reads
+# (api/health, api/version) as static answers. No other API route exists there.
+#
+# Needs Settings → Pages → Source: GitHub Actions.
+name: Deploy web
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'The commit of main to deploy (empty: the head of main). An earlier one rolls back.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-production
+  cancel-in-progress: false
+
+env:
+  SITE: https://guilhermecampano.github.io/factory-playground/
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.pick.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Pick the commit
+        id: pick
+        env:
+          WANT: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse --verify "${WANT:-HEAD}^{commit}")
+          # Only what main has merged ever reaches production.
+          git merge-base --is-ancestor "$sha" origin/main || { echo "::error::$sha is not on main"; exit 1; }
+          git checkout --quiet "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Deploying $sha"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: node scripts/build-site.js
+        env:
+          GIT_SHA: ${{ steps.pick.outputs.sha }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  # The smoke check: production answers with the commit just deployed, and the page and its modules load.
+  # A failure fails the run, and the factory rolls production back to the release before (onFail).
+  smoke:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SHA: ${{ needs.build.outputs.sha }}
+    steps:
+      - name: Production runs the new commit
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 30); do
+            got=$(curl -fsS "${SITE}api/version?t=$(date +%s)" | sed -n 's/.*"sha":"\([0-9a-f]*\)".*/\1/p' || true)
+            [ "$got" = "$SHA" ] && { echo "Production runs ${SHA:0:7}"; exit 0; }
+            echo "Production answers '${got:-nothing}', waiting for ${SHA:0:7}…"; sleep 10
+          done
+          echo "::error::Production never answered with ${SHA:0:7}"; exit 1
+      - name: The page and its modules load
+        run: |
+          set -euo pipefail
+          curl -fsS "$SITE" | grep -q '<title>Reading list</title>'
+          for f in config.js src/list.js src/version.js api/health; do curl -fsS -o /dev/null "$SITE$f"; echo "ok $f"; done
