@@ -9,7 +9,7 @@ impact: low
 impact_reason: A new pure module the page doesn't call yet, plus a review-lens note; no stored data, API route, workflow or factory.json changes.
 status: in-review
 baseline: '38653a6'
-review_round: 1
+review_round: 2
 updated: 2026-12-10
 ---
 # Catalog search (#31)
@@ -139,3 +139,9 @@ Findings:
 - B1 [blocker] `scripts/build-site.test.js` lists every file the site build ships, and `npm test` failed once `src/catalog.js` existed. Patched by adding `./src/catalog.js` to the list. The spec's code map does not name this file. (scripts/build-site.test.js:22) → fixed
 - N1 [nit] A `timeoutMs` above 2^31−1 ms is treated by Node's `setTimeout` as 1 ms, so the search would time out at once. No caller passes one; the default is 8000. (src/catalog.js:39) → posted
 Fixed: the Builder patched its own findings before opening the PR
+
+### Round 2 · 2026-12-10
+Reviewers: solo
+Findings:
+- none
+Fixed: nothing
