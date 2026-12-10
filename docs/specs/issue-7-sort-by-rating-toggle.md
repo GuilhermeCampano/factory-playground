@@ -1,6 +1,15 @@
+---
+format: factory/spec@1
+issue: '#7'
+title: Sort by rating toggle
+impact: high
+impact_reason: 'It adds a new stored key, `sortByRating`, in localStorage, which is a data write. It also must never write the sorted order back into the stored `books` list.'
+status: done
+baseline: 'd4eb88e'
+review_round: 0
+updated: 2026-12-10
+---
 # Sort by rating toggle (#7)
-
-Impact: high. It adds a new stored key, `sortByRating`, in localStorage, which is a data write. It also must never write the sorted order back into the stored `books` list.
 
 ## Why
 Since #6, books can be rated, but the list only shows them in the order they were added. Favourites get lost in a long list. This is story 3 of the star-rating brief (`docs/ideas/star-rating.md`): a "Sort by rating" checkbox that shows the best books first and is remembered.
