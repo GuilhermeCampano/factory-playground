@@ -105,7 +105,7 @@ Open Library cover request from fixtures in `e2e/` (AD-4).
   others, records any other request to either origin and aborts it, plus a `test` extended with an automatic fixture
   that calls it and fails the test if anything was recorded; export the seeded books (with cover, without `coverId`,
   without details) – AC9, AC10
-- [ ] 5 `e2e/*.spec.js` (existing) – import `test` and `expect` from `./openlibrary.js` instead of `@playwright/test`;
+- [x] 5 `e2e/*.spec.js` (existing) – import `test` and `expect` from `./openlibrary.js` instead of `@playwright/test`;
   nothing else changes – AC9
 - [ ] 6 `e2e/book-details-row.spec.js` – the QA matrix's `e2e` rows – AC1–AC9
 - [ ] 7 `scripts/screens.js` – before each screenshot, call `routeOpenLibrary(page)`, seed `books` with the fixture
