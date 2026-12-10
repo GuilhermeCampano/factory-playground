@@ -73,7 +73,7 @@ origins. Nothing on the page changes yet.
 - `docs/product/architecture.md` – the Open Library contract, AD-1, AD-3 and AD-4 (read only).
 
 ## Tasks
-- [ ] 1 `src/catalog.js` – add `searchCatalog` as AC1–AC8 and the Boundaries say. It races the request (fetch and
+- [x] 1 `src/catalog.js` – add `searchCatalog` as AC1–AC8 and the Boundaries say. It races the request (fetch and
   body read) against the timeout and the caller's signal, aborts its own controller when the time limit or the
   caller's abort comes first, and maps each outcome to a result – one plain answer for every panel state.
 - [ ] 2 `src/catalog.test.js` – one test per QA matrix row marked `unit`, named by its row id, using fake `fetch`
