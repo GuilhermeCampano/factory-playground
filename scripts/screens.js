@@ -4,6 +4,7 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+import { routeOpenLibrary, seededBooks } from '../e2e/openlibrary.js';
 
 const web = process.env.PORT || '5290';
 const api = process.env.API_PORT || '5291';
@@ -33,8 +34,18 @@ try {
   mkdirSync(out, { recursive: true });
   for (const [name, viewport] of Object.entries(sizes)) {
     const page = await browser.newPage({ viewport });
+    // Covers come from e2e/fixtures/; nothing reaches Open Library (AD-4).
+    const log = await routeOpenLibrary(page);
     await page.goto(`http://localhost:${web}/`);
+    await page.evaluate((books) => {
+      localStorage.clear();
+      localStorage.setItem('books', JSON.stringify(books));
+    }, seededBooks);
+    await page.reload();
     await page.getByText('Version 0000000').waitFor();
+    await page.waitForFunction(() => [...document.querySelectorAll('#books img.cover')].every((i) => i.complete && i.naturalWidth > 0));
+    if (log.unrouted.length) throw new Error(`unrouted Open Library requests: ${log.unrouted.join(', ')}`);
+    console.log(`${name}: routed ${log.answered.join(', ') || 'no'} cover requests`);
     await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
     console.log(`wrote ${out}/${name}.png`);
     await page.close();
