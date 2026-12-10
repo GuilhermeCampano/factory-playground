@@ -39,15 +39,26 @@
     <button>Add</button>
   </form>
   <p id="left" aria-live="polite"></p>
+  <div class="controls">
+    <label><input type="checkbox" id="sort"> Sort by rating</label>
+  </div>
   <ul id="books"></ul>
 </main>
 <footer id="version"></footer>
 <script type="module">
-import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating } from './src/list.js';
+import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating, byRating } from './src/list.js';
 import { versionLine } from './src/version.js';
 import { API_URL } from './config.js';
 let list = JSON.parse(localStorage.getItem('books') || '[]');
 const save = () => { localStorage.setItem('books', JSON.stringify(list)); render(); };
+// Sorting is view-only: `list` and the stored `books` stay in added order.
+const sort = document.getElementById('sort');
+sort.checked = localStorage.getItem('sortByRating') === '1';
+sort.onchange = () => {
+  if (sort.checked) localStorage.setItem('sortByRating', '1');
+  else localStorage.removeItem('sortByRating');
+  render();
+};
 function render() {
   const left = document.getElementById('left');
   left.textContent = leftToRead(list);
@@ -55,7 +66,9 @@ function render() {
   // The list is redrawn from scratch, so remember which star had focus and give it back after.
   const active = document.activeElement;
   const focused = active && active.dataset && active.dataset.star ? { id: active.dataset.book, n: active.dataset.star } : null;
-  ul.replaceChildren(...list.map((b) => {
+  // The one place the drawn list is worked out (the read filter, #13, goes in front of the sort).
+  const view = sort.checked ? byRating(list) : list;
+  ul.replaceChildren(...view.map((b) => {
     const li = document.createElement('li');
     li.className = b.read ? 'read' : '';
     const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: b.read });
