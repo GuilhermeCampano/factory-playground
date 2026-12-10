@@ -9,7 +9,7 @@ impact: high
 impact_reason: Clear details writes the stored `books` in localStorage, and the rows load images from a third-party origin (Open Library covers)
 status: in-review
 baseline: 'bbbb8dd'
-review_round: 1
+review_round: 2
 updated: 2026-12-10
 ---
 # Details on each book's row (#32)
@@ -169,3 +169,11 @@ Findings:
 - N2 [nit] F4 'no request to any origin but the page's own' is read as: every request must go to localhost. The API on 5191 is a second origin that the version footer already calls. (e2e/book-details-row.spec.js F4) → posted
 - D1 [deferred] P1's 1 s draw budget for 300 rows and 500 ms for rating the last one are wall-clock timings, so the test may flake on a slow CI runner. (e2e/book-details-row.spec.js P1) → logged as DW-2
 Fixed: the Builder patched its own findings before opening the PR
+
+### Round 2 · 2026-12-10
+Reviewers: blind, edge cases, verification gap, acceptance, dependency-free
+Findings:
+- N1 [nit] The guard that fails a test on an unrouted Open Library request has no automated check (spec F6 is manual). Deleting the teardown expect or narrowing isOpenLibrary would pass every test. Add a small spec that requests an unknown address and asserts it lands in log.unrouted. (e2e/openlibrary.js:16) → posted
+- N2 [nit] I3 clicks the same detached button twice in one evaluate, not the second press on a redrawn row as the spec describes. It proves the handler is idempotent only. (e2e/book-details-row.spec.js:296) → posted
+- N3 [nit] The screenshot waitForFunction passes vacuously if a cover 404s and is swapped for the placeholder. The script also imports the test-runner module just to reach the routing helper. (scripts/screens.js:38) → posted
+Fixed: nothing
