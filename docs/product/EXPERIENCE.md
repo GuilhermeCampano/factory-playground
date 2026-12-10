@@ -32,6 +32,7 @@ Epic: BOOK
 
 ### Reading list
 Epic: BOOK
+Mockup: [Reading list frames](../epics/book-details/mockups/index.html#reading-list)
 
 | State | The user sees | The user can |
 | --- | --- | --- |
@@ -49,6 +50,7 @@ and a missing part is left out with its separator.
 
 ### Book matches
 Epic: BOOK
+Mockup: [Book matches frames](../epics/book-details/mockups/index.html#book-matches)
 
 | State | The user sees | The user can |
 | --- | --- | --- |

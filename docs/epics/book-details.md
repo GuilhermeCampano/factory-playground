@@ -2,7 +2,7 @@
 format: factory/epic@1
 code: BOOK
 title: Book details from a catalog
-status: mockups
+status: architecture
 impact: high
 created: 2026-12-10
 updated: 2026-12-10
@@ -20,8 +20,8 @@ Book details from a catalog
 | Forge | done | [forge.md](book-details/forge.md) | Go, smaller: pick from Open Library matches on add, Find details on bare rows |
 | PRD | done | [PRD](../product/PRD.md#book-details) | FR-1 to FR-11, NFR-1 to NFR-4 |
 | UX | done | [EXPERIENCE](../product/EXPERIENCE.md#book-matches) | Option A, one matches panel under the Add form, for Add and Find details |
-| Mockups | current | | |
-| Architecture | next | | |
+| Mockups | done | [BOOK mockups](book-details/mockups/index.html) | 2 screens, 6 states each, phone and desktop; Option A drawn in full |
+| Architecture | current | | |
 | Stories | next | | |
 | Hand-off | next | | |
 
