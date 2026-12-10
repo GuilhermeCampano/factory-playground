@@ -7,7 +7,7 @@ epic: BOOK
 serves: [FR-3, FR-7, NFR-2, NFR-4]
 impact: high
 impact_reason: Adds an optional `details` field to the books stored in localStorage and sets the one rule that reads it.
-status: verifying
+status: done
 baseline: '217b25d'
 review_round: 2
 updated: 2026-12-10
@@ -122,3 +122,10 @@ Findings:
 - N1 [nit] No test sends a 1-character author name through detailsOf or setDetails. Every kept name in E1 has 2 or more characters, so changing `a.length >= 1` to `>= 2` would still pass. Add 'X' to the E1 list and its expected output. (src/list.test.js (E1); src/list.js:145) → posted
 - D1 [deferred] importBooks builds a fresh book and drops `details`, so an export and import round trip loses them. The spec's Boundaries leave the import to BOOK-06. (src/list.js:89) → logged as DW-1
 Fixed: nothing
+
+## Run result
+
+Score: 22 / 22 passed
+PR: #37
+Evidence: .factory/evidence/30/evidence.json
+Fix rounds: 0
