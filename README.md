@@ -22,6 +22,8 @@ npm run e2e                  # the browser tests; starts its own stack on 5190 a
 
 Never use port 5173: that is the owner's. `PORT=5290 API_PORT=5291 npm run dev:stack` moves the stack.
 
+Production is the web app on GitHub Pages, <https://guilhermecampano.github.io/factory-playground/>, deployed only from the factory's Deploy page or Actions → **Deploy web** (`pages-deploy.yml`, a `sha` input, an earlier one rolls back). Pages runs no API: `scripts/build-site.js` writes the two routes the page reads, `api/health` and `api/version`, as static answers.
+
 The API answers `GET /api/health` and `GET /api/version` (the commit it runs, `null` in dev), with [problem details](https://www.rfc-editor.org/rfc/rfc9457) for anything else. The page's footer shows the version.
 
 ## Run the factory against it
@@ -42,6 +44,9 @@ Then:
 2. **Watch the crew.** Turn **Auto** on. The Planner triages the Inbox and takes the top card (one in flight at a time, `maxInFlight`). The card moves Plan → Build → Review → Verify → Merge. The Verifier starts the two services itself on free ports (`devServer.services`).
 3. **Answer stops** on the board's **Your turn**, or with a comment on the issue.
 4. **Merge** the PR once CI (`web`, `api`, `e2e`, `factory`) is green. The card moves to Done.
+5. **Deploy** from the board's Deploy page (key 4): target **Web (GitHub Pages)**, production only. The factory runs `pages-deploy.yml` on the commit it showed, waits for `api/health`, and rolls back to the release before if the run fails.
+
+Cards also show on GitHub user Project 9 (factory.json `project`), with Status following the station. `gh` needs the `project` scope once: `gh auth refresh -s project`.
 
 To try an unmerged factory change here, run your clone instead of the pin: `FACTORY_BIN=../factory/dist/server.js scripts/factory.sh`. To pin another commit for one run, set `FACTORY_REF=<sha or branch>`.
 
