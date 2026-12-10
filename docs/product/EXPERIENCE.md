@@ -9,7 +9,7 @@ updated: 2026-12-10
 ## Journeys
 
 ### Add a book with details
-Epic: BOOK
+Stories: BOOK-02, BOOK-04, BOOK-01, BOOK-03
 1. **Reader** types "Dune" in the Add field on Reading list and presses Add.
 2. **Page** adds "Dune" to the end of the list at once and opens Book matches under the Add form: "Matches for “Dune”
    from Open Library", with "Looking up…" while it waits.
@@ -20,7 +20,7 @@ Epic: BOOK
    button.
 
 ### Find details for a book already on the list
-Epic: BOOK
+Stories: BOOK-05, BOOK-03
 1. **Reader** presses Find details on a book without details on Reading list (one added before BOOK, skipped, or
    whose lookup failed).
 2. **Page** opens Book matches under the Add form for that book's title, scrolls it into view and moves focus to its
@@ -31,7 +31,7 @@ Epic: BOOK
 ## Screens
 
 ### Reading list
-Epic: BOOK
+Stories: BOOK-03, BOOK-05
 Mockup: [Reading list frames](../epics/book-details/mockups/index.html#reading-list)
 
 | State | The user sees | The user can |
@@ -49,14 +49,14 @@ Copy: "Find details", "View on Open Library", "Clear details". The details line 
 and a missing part is left out with its separator.
 
 ### Book matches
-Epic: BOOK
+Stories: BOOK-04, BOOK-05
 Mockup: [Book matches frames](../epics/book-details/mockups/index.html#book-matches)
 
 | State | The user sees | The user can |
 | --- | --- | --- |
 | loading | "Matches for “Dune” from Open Library" and "Looking up…" | skip details |
 | normal | the heading, then up to five matches, each a cover, the title, and the authors and year | pick a match, skip details |
-| empty | the heading and "No match for “Dnue”. Check the spelling: remove the book and add it again." | skip details |
+| empty | after Add: the heading and "No match for “Dnue”. Check the spelling: remove the book and add it again."; after Find details: "No match for “Dnue” in Open Library." | skip details |
 | failed | the heading and "Couldn't reach Open Library." | try again, skip details |
 | timed out | the heading and "Open Library took too long to answer." | try again, skip details |
 | at a limit | the first five matches in Open Library's order, then "Not here? Skip details." | pick a match, skip details |

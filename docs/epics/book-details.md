@@ -22,7 +22,7 @@ Book details from a catalog
 | UX | done | [EXPERIENCE](../product/EXPERIENCE.md#book-matches) | Option A, one matches panel under the Add form, for Add and Find details |
 | Mockups | done | [BOOK mockups](book-details/mockups/index.html) | 2 screens, 6 states each, phone and desktop; Option A drawn in full |
 | Architecture | done | [AD-1 to AD-4](../product/architecture.md#ad-1-the-page-asks-open-library-directly) | Browser calls Open Library; details stored as checked data; one search, 8 s, late answers dropped; tests never call it |
-| Stories | current | | |
+| Stories | done | [stories.md](book-details/stories.md) | 6 stories, in order, 1 feature |
 | Hand-off | next | | |
 
 ## Decisions
@@ -57,6 +57,29 @@ Book details from a catalog
   plain results (matches, none, failed, timeout, aborted), no automatic retry (Claude for the owner (recommended)).
 - D12 How are tests kept off Open Library? → AD-4: a fake `fetch` in unit tests, Playwright routes from fixtures in
   browser tests and in the hand-off screenshots (Claude for the owner (recommended)).
+- D13 In what order, and what goes in the first release? → BOOK-01 to BOOK-05 in that order (logic, search, rows, panel
+  on Add, Find details) as the first release; BOOK-06 follows whenever #17 is merged. Production gets the feature only
+  once BOOK-04 is merged, since rows alone add nothing a reader can trigger (Claude for the owner (recommended)).
+- D14 A search that finds nothing after Find details: the same copy as after Add? → No: after Find details it says only
+  "No match for “<title>” in Open Library.", since advice to remove the book would throw away its read state and
+  rating. FR-5's Try again applies to a failure or a timeout, not to no match (Claude for the owner (recommended)).
+
+## Stories
+
+| Code | Issue | Title | Layer | Serves | Depends on |
+| --- | --- | --- | --- | --- | --- |
+| BOOK-01 | | Book details logic | data | FR-3, FR-7, NFR-2, NFR-4 | |
+| BOOK-02 | | Catalog search | data | FR-2, FR-5, FR-11, NFR-1, NFR-4 | BOOK-01 |
+| BOOK-03 | | Details on each book's row | ui | FR-7, FR-8, FR-9, NFR-2, NFR-4 | BOOK-01 |
+| BOOK-04 | | Matches panel on Add | ui | FR-1, FR-2, FR-3, FR-4, FR-5, FR-11, NFR-1, NFR-3 | BOOK-01, BOOK-02, BOOK-03 |
+| BOOK-05 | | Find details on books without details | ui | FR-6, FR-7, FR-11, NFR-1, NFR-3 | BOOK-04 |
+| BOOK-06 | | Import keeps book details | data | FR-10 | BOOK-01, #17 |
+
+## Features
+
+| Feature | Issue | Stories | Journey |
+| --- | --- | --- | --- |
+| Book details | | BOOK-04, BOOK-02, BOOK-01, BOOK-03, BOOK-05 | A reader adds "Dune", picks Frank Herbert's from the Open Library matches, sees its cover and "Frank Herbert · 1965" on the row, clears them, and gets them back with Find details |
 
 ## Open questions
 

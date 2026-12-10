@@ -38,8 +38,8 @@ on, so it stays small and dependency-free.
 - FR-3 A reader can pick one match, which puts its authors, year first published and cover on that book's row. (BOOK)
 - FR-4 A reader can keep just the title, which closes the matches and leaves the book without details. (BOOK)
 - FR-5 When the catalog finds nothing, fails, or has not answered within 8 seconds, the reader is told whether it
-  found nothing, failed or took too long; the book keeps its title, and the reader can try again or keep just the
-  title. (BOOK)
+  found nothing, failed or took too long; the book keeps its title, and the reader can skip details, or try again
+  after a failure or a timeout. (BOOK)
 - FR-6 A book without details shows a Find details button, which searches the catalog for its title again and shows
   the matches as in FR-2. (BOOK)
 - FR-7 A reader can remove a book's details, which leaves its title, read state and rating as they were and brings
