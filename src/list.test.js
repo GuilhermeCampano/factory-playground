@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating, byRating, byStatus } from './list.js';
+import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating, byRating, byStatus, exportBooks, importBooks, importMessage } from './list.js';
 
 test('adds a book, trimmed and unread', () => {
   const [b] = addBook([], '  Dune ');
@@ -290,4 +290,206 @@ test('P1 byStatus on 1,000 books, one in four read, with "unread" → 750 in add
   assert.equal(out.length, 750);
   for (let i = 1; i < out.length; i++) assert.ok(Number(out[i - 1].id) < Number(out[i].id), `order at ${i}`);
   assert.ok(out.every((b) => b.read !== true));
+});
+
+// Export and import (#17)
+const file = (books) => JSON.stringify({ version: 1, books });
+const importOne = (entry, list = []) => importBooks(list, file([entry]));
+
+test('H1 exportBooks writes { version: 1, books } with 2-space indents, books as stored', () => {
+  const list = [{ id: 'a', title: 'Dune', read: true, rating: 5 }, { id: 'b', title: 'Emma', read: false }];
+  const text = exportBooks(list);
+  assert.equal(text, JSON.stringify({ version: 1, books: list }, null, 2));
+  assert.deepEqual(JSON.parse(text), { version: 1, books: list });
+  assert.equal('rating' in JSON.parse(text).books[1], false);
+});
+
+test('H2 round trip into an empty list keeps the books and ids', () => {
+  const books = [
+    { id: 'a', title: 'Dune', read: false, rating: 4 },
+    { id: 'b', title: 'Emma', read: false },
+    { id: 'c', title: 'Ulysses', read: true },
+  ];
+  assert.deepEqual(importBooks([], exportBooks(books)), { list: books, added: 3, duplicates: 0, unreadable: 0 });
+});
+
+test('H3 2 new books into a list of 2 → originals first, then file order', () => {
+  const list = [{ id: 'a', title: 'Dune', read: true }, { id: 'b', title: 'Emma', read: false }];
+  const before = structuredClone(list);
+  const r = importBooks(list, file([{ id: 'd', title: 'Zed', read: false }, { id: 'c', title: 'Alpha', read: true }]));
+  assert.deepEqual(r.list.slice(0, 2), before);
+  assert.deepEqual(ids(r.list), ['a', 'b', 'd', 'c']);
+  assert.equal(r.added, 2);
+});
+
+test('H4 importMessage copy', () => {
+  assert.equal(importMessage({ added: 3, duplicates: 0, unreadable: 0 }), 'Added 3 books.');
+  assert.equal(importMessage({ added: 1, duplicates: 0, unreadable: 0 }), 'Added 1 book.');
+  assert.equal(importMessage({ added: 0, duplicates: 3, unreadable: 0 }), 'No new books in that file. 3 already in your list.');
+  assert.equal(importMessage({ added: 2, duplicates: 2, unreadable: 1 }), "Added 2 books. 2 already in your list. 1 couldn't be read.");
+  assert.equal(importMessage(null), "That file isn't a reading list export. Nothing changed.");
+});
+
+test('F1 refused files → null', () => {
+  const bad = ['', 'not json', '{', '[]', 'null', '42', '"text"', '{}', '{"version":1}', '{"version":1,"books":{}}',
+    '{"version":2,"books":[]}', '{"version":"1","books":[]}', '{"books":[]}'];
+  for (const text of bad) assert.equal(importBooks([], text), null, text);
+});
+
+test('F2 unreadable entries are skipped and counted', () => {
+  const r = importBooks([], file([{ title: '' }, { title: '   ' }, { title: 42 }, {}, null, 7, 'Dune', []]));
+  assert.deepEqual(r, { list: [], added: 0, duplicates: 0, unreadable: 8 });
+});
+
+test('F3 only a whole rating from 1 to 5 is kept', () => {
+  for (const rating of [9, 0, 2.5, '3', null]) {
+    assert.equal('rating' in importOne({ title: 'Dune', rating }).list[0], false, String(rating));
+  }
+  assert.equal(importOne({ title: 'Dune', rating: 4 }).list[0].rating, 4);
+});
+
+test('F4 only read: true reads as read', () => {
+  for (const read of ['yes', 1, 'true', undefined]) assert.equal(importOne({ title: 'Dune', read }).list[0].read, false);
+  assert.equal(importOne({ title: 'Dune', read: true }).list[0].read, true);
+});
+
+test('F5 a bad or missing id gets a fresh one; a good id is kept', () => {
+  const list = [{ id: 'x0', title: 'Emma', read: false }];
+  for (const entry of [{ title: 'Dune', id: '' }, { title: 'Dune', id: 42 }, { title: 'Dune', id: null }, { title: 'Dune' }]) {
+    const { id } = importOne(entry, list).list[1];
+    assert.equal(typeof id, 'string');
+    assert.ok(id.length > 0);
+    assert.notEqual(id, 'x0');
+  }
+  assert.equal(importOne({ title: 'Dune', id: 'x1' }, list).list[1].id, 'x1');
+});
+
+test('F6 extra fields are dropped and Object.prototype is not polluted', () => {
+  const text = '{"version":1,"books":[{"id":"a","title":"Dune","read":true,"rating":3,"extra":1,"author":"Herbert","__proto__":{"polluted":true}}]}';
+  const [book] = importBooks([], text).list;
+  assert.deepEqual(Object.keys(book).sort(), ['id', 'rating', 'read', 'title']);
+  assert.equal(Object.getPrototypeOf(book), Object.prototype);
+  assert.equal({}.polluted, undefined);
+  assert.equal(book.polluted, undefined);
+});
+
+test('F7 a duplicate by id is skipped and the existing book is unchanged', () => {
+  const list = [{ id: 'a', title: 'Dune', read: false, rating: 2 }];
+  const r = importOne({ id: 'a', title: 'Other', read: true, rating: 5 }, list);
+  assert.deepEqual(r, { list: [{ id: 'a', title: 'Dune', read: false, rating: 2 }], added: 0, duplicates: 1, unreadable: 0 });
+});
+
+test('F8 a duplicate by title ignores case and surrounding spaces', () => {
+  const r = importOne({ id: 'z', title: '  dUNE ' }, [{ id: 'a', title: 'Dune', read: false }]);
+  assert.equal(r.added, 0);
+  assert.equal(r.duplicates, 1);
+});
+
+test('F9 non-string text → null, no throw', () => {
+  assert.equal(importBooks([], undefined), null);
+  assert.equal(importBooks([], null), null);
+});
+
+test('E1 exporting an empty list, then importing it', () => {
+  const text = exportBooks([]);
+  assert.equal(text, '{\n  "version": 1,\n  "books": []\n}');
+  const r = importBooks([], text);
+  assert.equal(r.added, 0);
+  assert.equal(importMessage(r), 'No new books in that file.');
+});
+
+test('E2 an empty books array changes nothing', () => {
+  const list = [{ id: 'a', title: 'Dune', read: true }];
+  assert.deepEqual(importBooks(list, '{"version":1,"books":[]}'), { list, added: 0, duplicates: 0, unreadable: 0 });
+});
+
+test('E3 repeats inside one file count as duplicates', () => {
+  const r = importBooks([], file([
+    { id: 'a', title: 'Dune' }, { id: 'b', title: 'dune ' },
+    { id: 'c', title: 'Emma' }, { id: 'c', title: 'Ulysses' },
+  ]));
+  assert.deepEqual(r.list.map((b) => b.title), ['Dune', 'Emma']);
+  assert.equal(r.duplicates, 2);
+});
+
+test('E4 inner spaces are kept; non-ASCII case is ignored', () => {
+  const r = importBooks([], file([{ title: 'The  Hobbit' }, { title: 'The Hobbit' }, { title: 'Émile' }, { title: 'émile' }]));
+  assert.deepEqual(r.list.map((b) => b.title), ['The  Hobbit', 'The Hobbit', 'Émile']);
+  assert.equal(r.duplicates, 1);
+});
+
+test('E5 long titles, quotes, emoji and <script> survive the round trip', () => {
+  const books = [
+    { id: 'a', title: 'x'.repeat(10000), read: false },
+    { id: 'b', title: 'He said "hi" \'there\'', read: false },
+    { id: 'c', title: 'Books 📚✨', read: false },
+    { id: 'd', title: '<script>alert(1)</script>', read: false },
+  ];
+  assert.deepEqual(importBooks([], exportBooks(books)).list, books);
+});
+
+test('E6 a leading UTF-8 BOM is accepted', () => {
+  const text = file([{ id: 'a', title: 'Dune', read: false }]);
+  assert.deepEqual(importBooks([], '﻿' + text), importBooks([], text));
+  assert.equal(importBooks([], '﻿' + text).added, 1);
+});
+
+test('E7 a stored bad rating is exported as stored, and re-import changes nothing', () => {
+  const list = [{ id: 'a', title: 'Dune', read: false, rating: 7 }];
+  assert.equal(JSON.parse(exportBooks(list)).books[0].rating, 7);
+  assert.deepEqual(importBooks(list, exportBooks(list)), { list, added: 0, duplicates: 1, unreadable: 0 });
+});
+
+test('E8 counts of 1 and 0 in the message', () => {
+  assert.equal(importMessage({ added: 0, duplicates: 1, unreadable: 1 }), "No new books in that file. 1 already in your list. 1 couldn't be read.");
+  assert.equal(importMessage({ added: 1, duplicates: 0, unreadable: 0 }), 'Added 1 book.');
+});
+
+test('I1 importing the same file twice adds nothing the second time', () => {
+  const text = file([{ id: 'a', title: 'Dune' }, { title: 'Emma' }, { id: 'c', title: 'Ulysses', read: true }]);
+  const first = importBooks([], text);
+  const second = importBooks(first.list, text);
+  assert.deepEqual(second, { list: first.list, added: 0, duplicates: 3, unreadable: 0 });
+});
+
+test('I2 frozen inputs are not mutated', () => {
+  const list = Object.freeze([Object.freeze({ id: 'a', title: 'Dune', read: true, rating: 5 }), Object.freeze({ id: 'b', title: 'Emma', read: false })]);
+  const copy = structuredClone(list);
+  const text = exportBooks(list);
+  importBooks(list, file([{ id: 'a', title: 'X', read: false }, { title: 'New' }]));
+  assert.deepEqual(list, copy);
+  assert.equal(typeof text, 'string');
+});
+
+test('I3 a refused file leaves the list untouched', () => {
+  const list = [{ id: 'a', title: 'Dune', read: true }];
+  const copy = structuredClone(list);
+  assert.equal(importBooks(list, '{"version":2,"books":[{"title":"Emma"}]}'), null);
+  assert.deepEqual(list, copy);
+});
+
+test('A1 the copy matches the brief character for character', () => {
+  assert.equal(importMessage(null), "That file isn't a reading list export. Nothing changed.");
+  assert.equal(importMessage({ added: 1, duplicates: 2, unreadable: 3 }), "Added 1 book. 2 already in your list. 3 couldn't be read.");
+  assert.equal(importMessage({ added: 2, duplicates: 0, unreadable: 0 }), 'Added 2 books.');
+  assert.doesNotMatch(importMessage({ added: 2, duplicates: 2, unreadable: 2 }), /  |’/);
+});
+
+test('P1 1,000 books into 1,000 with half duplicates, under 100 ms', () => {
+  const list = Array.from({ length: 1000 }, (_, i) => ({ id: `l${i}`, title: `Book ${i}`, read: false }));
+  const entries = Array.from({ length: 1000 }, (_, i) => (i % 2 ? { id: `f${i}`, title: `New ${i}` } : { id: `f${i}`, title: `book ${i}` }));
+  const text = file(entries);
+  const start = performance.now();
+  const r = importBooks(list, text);
+  const ms = performance.now() - start;
+  assert.equal(r.added, 500);
+  assert.equal(r.duplicates, 500);
+  assert.equal(r.list.length, 1500);
+  assert.deepEqual(ids(r.list.slice(1000)), entries.filter((_, i) => i % 2).map((e) => e.id));
+  assert.ok(ms < 100, `${ms} ms`);
+});
+
+test('P2 1,000 books with no ids get 1,000 unique ids', () => {
+  const r = importBooks([], file(Array.from({ length: 1000 }, (_, i) => ({ title: `Book ${i}` }))));
+  assert.equal(new Set(ids(r.list)).size, 1000);
 });
