@@ -2,7 +2,7 @@
 format: factory/epic@1
 code: BOOK
 title: Book details from a catalog
-status: architecture
+status: stories
 impact: high
 created: 2026-12-10
 updated: 2026-12-10
@@ -21,8 +21,8 @@ Book details from a catalog
 | PRD | done | [PRD](../product/PRD.md#book-details) | FR-1 to FR-11, NFR-1 to NFR-4 |
 | UX | done | [EXPERIENCE](../product/EXPERIENCE.md#book-matches) | Option A, one matches panel under the Add form, for Add and Find details |
 | Mockups | done | [BOOK mockups](book-details/mockups/index.html) | 2 screens, 6 states each, phone and desktop; Option A drawn in full |
-| Architecture | current | | |
-| Stories | next | | |
+| Architecture | done | [AD-1 to AD-4](../product/architecture.md#ad-1-the-page-asks-open-library-directly) | Browser calls Open Library; details stored as checked data; one search, 8 s, late answers dropped; tests never call it |
+| Stories | current | | |
 | Hand-off | next | | |
 
 ## Decisions
@@ -48,6 +48,15 @@ Book details from a catalog
 - D8 What happens to a misspelled title that finds nothing? → The empty state says to check the spelling, remove the
   book and add it again. No editable search field in the panel: it would send text other than the title (NFR-1) and
   widen the scope (Claude for the owner (recommended)).
+- D9 Where does the lookup run? → AD-1: the page calls Open Library from the browser. Our own API doesn't exist in
+  production, and Google Books needs a key a static page can't keep secret (Claude for the owner (recommended)).
+- D10 How are details stored? → AD-2: an optional `details: { key, authors, year, coverId }` on the book, checked by
+  `detailsOf`; covers and links are built from the id and key, never stored as addresses (Claude for the owner
+  (recommended)).
+- D11 How do searches fail and overlap? → AD-3: one search at a time, aborted when the panel moves on, 8 seconds, five
+  plain results (matches, none, failed, timeout, aborted), no automatic retry (Claude for the owner (recommended)).
+- D12 How are tests kept off Open Library? → AD-4: a fake `fetch` in unit tests, Playwright routes from fixtures in
+  browser tests and in the hand-off screenshots (Claude for the owner (recommended)).
 
 ## Open questions
 
