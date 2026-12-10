@@ -2,7 +2,7 @@
 format: factory/epic@1
 code: BOOK
 title: Book details from a catalog
-status: prd
+status: ux
 impact: high
 created: 2026-12-10
 updated: 2026-12-10
@@ -18,8 +18,8 @@ Book details from a catalog
 | Step | Status | Artifact | Outcome |
 | --- | --- | --- | --- |
 | Forge | done | [forge.md](book-details/forge.md) | Go, smaller: pick from Open Library matches on add, Find details on bare rows |
-| PRD | current | | |
-| UX | next | | |
+| PRD | done | [PRD](../product/PRD.md#book-details) | FR-1 to FR-11, NFR-1 to NFR-4 |
+| UX | current | | |
 | Mockups | next | | |
 | Architecture | next | | |
 | Stories | next | | |
@@ -37,6 +37,11 @@ Book details from a catalog
   for the owner (recommended)).
 - D4 Which details? → Authors, the year first published and the cover, plus the book's Open Library link. Page counts
   are left out: the field is undocumented (Claude for the owner (recommended)).
+- D5 The import planned in #17 drops fields it doesn't know: where do details on import get fixed? → In this epic, as
+  its last story, which waits on #17 being merged; export already writes books exactly as stored. The other option,
+  reopening #17's plan, would change work the owner has not approved yet (Claude for the owner (recommended)).
+- D6 The PRD's scope (FR-1 to FR-11, NFR-1 to NFR-4), success measures and non-goals → Accepted as written (Claude for
+  the owner (recommended)).
 
 ## Open questions
 
