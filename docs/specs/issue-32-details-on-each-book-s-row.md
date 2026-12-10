@@ -7,7 +7,7 @@ epic: BOOK
 serves: [FR-7, FR-8, FR-9, NFR-2, NFR-4]
 impact: high
 impact_reason: Clear details writes the stored `books` in localStorage, and the rows load images from a third-party origin (Open Library covers)
-status: in-review
+status: verifying
 baseline: 'bbbb8dd'
 review_round: 2
 updated: 2026-12-10
