@@ -343,15 +343,24 @@ test('P1 300 books with details draw within 1 s, covers are lazy, and rating the
     details: { key: `/works/OL${i + 1}W`, authors: ['Frank Herbert'], year: 1965, coverId: i % 2 ? 11481354 : 6979861 },
   }));
   await seed(page, books);
-  const start = Date.now();
   await page.reload({ waitUntil: 'commit' });
-  await expect(rows(page)).toHaveCount(300, { timeout: 1000 });
-  expect(Date.now() - start).toBeLessThan(1000);
+  // Timed inside the page, so the test runner's round trips under a parallel run don't count:
+  // performance.now() runs from the start of this navigation.
+  const drawnAt = await (await page.waitForFunction(
+    () => document.querySelectorAll('#books li').length === 300 && performance.now(),
+    null, { polling: 'raf', timeout: 5000 },
+  )).jsonValue();
+  expect(drawnAt).toBeLessThan(1000);
   expect(await page.locator('#books img.cover').evaluateAll((imgs) => imgs.every((i) => i.loading === 'lazy'))).toBe(true);
-  const last = star(page, 'Book 299', 4);
-  await last.scrollIntoViewIfNeeded();
-  const t = Date.now();
-  await last.click();
-  await expect(last).toHaveAttribute('aria-pressed', 'true', { timeout: 500 });
-  expect(Date.now() - t).toBeLessThan(500);
+  // render() redraws in the click, so the redrawn star is pressed once click() returns.
+  const rated = await page.evaluate(() => {
+    const name = 'Rate Book 299 4 stars';
+    const find = () => [...document.querySelectorAll('#books button.star')].find((b) => b.getAttribute('aria-label') === name);
+    const t = performance.now();
+    find().click();
+    return { ms: performance.now() - t, pressed: find().getAttribute('aria-pressed') };
+  });
+  expect(rated.pressed).toBe('true');
+  expect(rated.ms).toBeLessThan(500);
+  await expect(star(page, 'Book 299', 4)).toHaveAttribute('aria-pressed', 'true');
 });
