@@ -1,6 +1,15 @@
+---
+format: factory/spec@1
+issue: '#5'
+title: Rating and sort logic
+impact: high
+impact_reason: 'It sets the rules for the `rating` field that #6 will save into the stored `books` data (a data write). This slice adds only pure functions: it writes nothing to storage and changes nothing on the page.'
+status: done
+baseline: 'bdaec41'
+review_round: 0
+updated: 2026-12-10
+---
 # Rating and sort logic (#5)
-
-Impact: high. It sets the rules for the `rating` field that #6 will save into the stored `books` data (a data write). This slice adds only pure functions: it writes nothing to storage and changes nothing on the page.
 
 ## Why
 Star ratings (#4) need one tested place that says what a valid rating is, how to set or clear one, and how the list sorts by it. Without that, the star buttons (#6) and the sort toggle (#7) would each put their own rules in `index.html`.

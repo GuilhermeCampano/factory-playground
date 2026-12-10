@@ -1,0 +1,75 @@
+# Keeps the playground on the factory's newest main: once a day (and when started by hand) it moves
+# .factory-version to GuilhermeCampano/factory's main, opens a PR listing the factory commits it takes in,
+# starts CI on it and asks GitHub to merge it once the required checks pass. A red PR is the signal that
+# the factory changed in a way the playground has to follow (a factory.json field, an artifact format).
+#
+# Needs, in the repo's Settings → Actions → General: "Allow GitHub Actions to create and approve pull
+# requests"; and Settings → General: "Allow auto-merge" (without it the PR just waits for a merge).
+name: Factory bump
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'A factory commit or branch to pin (default: main)'
+        required: false
+        default: main
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: factory-bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REF: ${{ inputs.ref || 'main' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the factory commit
+        id: find
+        run: |
+          set -euo pipefail
+          new=$(gh api "repos/GuilhermeCampano/factory/commits/$REF" --jq .sha)
+          old=$(tr -d '[:space:]' < .factory-version)
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+          echo "old=$old" >> "$GITHUB_OUTPUT"
+          if [ "$new" = "$old" ]; then echo "Already on $new"; echo "same=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Open the bump PR
+        if: steps.find.outputs.same != 'true'
+        env:
+          NEW: ${{ steps.find.outputs.new }}
+          OLD: ${{ steps.find.outputs.old }}
+        run: |
+          set -euo pipefail
+          branch="task/factory-bump-${NEW:0:7}"
+          if gh api "repos/$GITHUB_REPOSITORY/branches/$branch" >/dev/null 2>&1; then echo "$branch exists"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          echo "$NEW" > .factory-version
+          git commit -am "Pin the factory at ${NEW:0:7}"
+          git push -u origin "$branch"
+          {
+            echo "Moves the playground to [GuilhermeCampano/factory@${NEW:0:7}](https://github.com/GuilhermeCampano/factory/commit/$NEW), from ${OLD:0:7}."
+            echo
+            echo "Factory commits it takes in ([compare](https://github.com/GuilhermeCampano/factory/compare/$OLD...$NEW)):"
+            echo
+            gh api "repos/GuilhermeCampano/factory/compare/$OLD...$NEW" \
+              --jq '.commits[] | select(.parents | length == 1) | "- " + (.commit.message | split("\n")[0]) + " (" + .sha[0:7] + ")"' | tail -n 60
+            echo
+            echo "If \`factory\` fails, the factory changed a format or a factory.json field the playground has to follow: fix it on this branch."
+          } > /tmp/body.md
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Pin the factory at ${NEW:0:7}" -f head="$branch" -f base=main -F body=@/tmp/body.md --jq .number)
+          echo "Opened #$pr"
+          gh workflow run ci.yml --ref "$branch"
+          gh pr merge "$pr" --auto --squash || echo "Auto-merge is off for this repo: the PR waits for a merge."

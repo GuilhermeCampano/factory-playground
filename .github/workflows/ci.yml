@@ -1,0 +1,85 @@
+# The checks a pull request must pass. The factory waits for the same ones (factory.json
+# requiredChecks: web, api, e2e, factory), so a renamed job means a change there too.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # The factory-bump workflow starts this on its own PR branch: a PR opened with GITHUB_TOKEN
+  # does not trigger pull_request runs.
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: npm run test:web
+
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run check
+      - run: npm run test:api
+
+  # The browser tests against the whole stack (web on 5190, API on 5191), in Playwright's own image
+  # so the browser is the same on every run. Keep the tag in step with @playwright/test.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host
+    env:
+      CI: '1'
+      HOME: /root
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  # The factory's own check of the artifacts (specs, epics, product docs, deferred work), with the
+  # factory release this repo is pinned to (.factory-version).
+  factory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: pin
+        run: echo "sha=$(tr -d '[:space:]' < .factory-version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: .factory-bin/${{ steps.pin.outputs.sha }}
+          key: factory-${{ steps.pin.outputs.sha }}
+      - run: scripts/factory.sh validate
