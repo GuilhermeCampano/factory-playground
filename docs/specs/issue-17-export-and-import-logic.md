@@ -1,6 +1,15 @@
+---
+format: factory/spec@1
+issue: '#17'
+title: Export and import logic
+impact: high
+impact_reason: 'It sets up a new file contract (`{ "version": 1, "books": [...] }`) that other browsers will read, and it decides which data story #18 writes into the stored `books` key (a data write). This slice adds only pure functions. It writes nothing to storage and does not change the page.'
+status: done
+baseline: 'd4eb88e'
+review_round: 0
+updated: 2026-12-10
+---
 # Export and import logic (#17)
-
-Impact: high. It sets up a new file contract (`{ "version": 1, "books": [...] }`) that other browsers will read, and it decides which data story #18 writes into the stored `books` key (a data write). This slice adds only pure functions. It writes nothing to storage and does not change the page.
 
 ## Why
 The list lives only in one browser's localStorage. Moving it to another browser needs a file format, and rules for reading untrusted files and merging them into a list. Those rules need one tested place, so the page story (#18) stays thin.
