@@ -2,7 +2,8 @@
 format: factory/epic@1
 code: BOOK
 title: Book details from a catalog
-status: stories
+status: ready
+issue: '#29'
 impact: high
 created: 2026-12-10
 updated: 2026-12-10
@@ -23,7 +24,7 @@ Book details from a catalog
 | Mockups | done | [BOOK mockups](book-details/mockups/index.html) | 2 screens, 6 states each, phone and desktop; Option A drawn in full |
 | Architecture | done | [AD-1 to AD-4](../product/architecture.md#ad-1-the-page-asks-open-library-directly) | Browser calls Open Library; details stored as checked data; one search, 8 s, late answers dropped; tests never call it |
 | Stories | done | [stories.md](book-details/stories.md) | 6 stories, in order, 1 feature |
-| Hand-off | next | | |
+| Hand-off | done | [#29](https://github.com/GuilhermeCampano/factory-playground/issues/29) | Epic #29, stories #30 to #35, feature #36; plan PR #28 |
 
 ## Decisions
 
@@ -68,18 +69,18 @@ Book details from a catalog
 
 | Code | Issue | Title | Layer | Serves | Depends on |
 | --- | --- | --- | --- | --- | --- |
-| BOOK-01 | | Book details logic | data | FR-3, FR-7, NFR-2, NFR-4 | |
-| BOOK-02 | | Catalog search | data | FR-2, FR-5, FR-11, NFR-1, NFR-4 | BOOK-01 |
-| BOOK-03 | | Details on each book's row | ui | FR-7, FR-8, FR-9, NFR-2, NFR-4 | BOOK-01 |
-| BOOK-04 | | Matches panel on Add | ui | FR-1, FR-2, FR-3, FR-4, FR-5, FR-11, NFR-1, NFR-3 | BOOK-01, BOOK-02, BOOK-03 |
-| BOOK-05 | | Find details on books without details | ui | FR-6, FR-7, FR-11, NFR-1, NFR-3 | BOOK-04 |
-| BOOK-06 | | Import keeps book details | data | FR-10 | BOOK-01, #17 |
+| BOOK-01 | #30 | Book details logic | data | FR-3, FR-7, NFR-2, NFR-4 | |
+| BOOK-02 | #31 | Catalog search | data | FR-2, FR-5, FR-11, NFR-1, NFR-4 | BOOK-01 |
+| BOOK-03 | #32 | Details on each book's row | ui | FR-7, FR-8, FR-9, NFR-2, NFR-4 | BOOK-01 |
+| BOOK-04 | #33 | Matches panel on Add | ui | FR-1, FR-2, FR-3, FR-4, FR-5, FR-11, NFR-1, NFR-3 | BOOK-01, BOOK-02, BOOK-03 |
+| BOOK-05 | #34 | Find details on books without details | ui | FR-6, FR-7, FR-11, NFR-1, NFR-3 | BOOK-04 |
+| BOOK-06 | #35 | Import keeps book details | data | FR-10 | BOOK-01, #17 |
 
 ## Features
 
 | Feature | Issue | Stories | Journey |
 | --- | --- | --- | --- |
-| Book details | | BOOK-04, BOOK-02, BOOK-01, BOOK-03, BOOK-05 | A reader adds "Dune", picks Frank Herbert's from the Open Library matches, sees its cover and "Frank Herbert · 1965" on the row, clears them, and gets them back with Find details |
+| Book details | #36 | BOOK-04, BOOK-02, BOOK-01, BOOK-03, BOOK-05 | A reader adds "Dune", picks Frank Herbert's from the Open Library matches, sees its cover and "Frank Herbert · 1965" on the row, clears them, and gets them back with Find details |
 
 ## Open questions
 
