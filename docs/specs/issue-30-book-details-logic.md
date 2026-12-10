@@ -9,7 +9,7 @@ impact: high
 impact_reason: Adds an optional `details` field to the books stored in localStorage and sets the one rule that reads it.
 status: in-review
 baseline: '217b25d'
-review_round: 1
+review_round: 2
 updated: 2026-12-10
 ---
 # Book details logic (#30)
@@ -115,3 +115,10 @@ Reviewers: builder: solo
 Findings:
 - N1 [nit] No test covers `setDetails` with valid details on a book whose stored details are malformed. The code replaces them with the clean value, the same path as H2. (src/list.test.js) → posted
 Fixed: the Builder patched its own findings before opening the PR
+
+### Round 2 · 2026-12-10
+Reviewers: blind, edge cases, verification gap, acceptance, dependency-free
+Findings:
+- N1 [nit] No test sends a 1-character author name through detailsOf or setDetails. Every kept name in E1 has 2 or more characters, so changing `a.length >= 1` to `>= 2` would still pass. Add 'X' to the E1 list and its expected output. (src/list.test.js (E1); src/list.js:145) → posted
+- D1 [deferred] importBooks builds a fresh book and drops `details`, so an export and import round trip loses them. The spec's Boundaries leave the import to BOOK-06. (src/list.js:89) → logged as DW-1
+Fixed: nothing
