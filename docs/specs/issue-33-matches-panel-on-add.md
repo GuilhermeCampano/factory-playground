@@ -88,7 +88,7 @@ answer `search.json` from fixtures in `e2e/`.
 - `e2e/fixtures/`: search answers (`search-dune.json` with more than five docs, including one without authors or year,
   one with a fixture cover id, and one with an unknown cover id; and an empty `docs`).
 - `e2e/matches-panel.spec.js` (new): the browser tests for this story.
-- `docs/product/EXPERIENCE.md`: the match button's copy line, under the assumption on Q1.
+- `docs/product/EXPERIENCE.md`: the match button's copy line (decision 1).
 
 ## Tasks
 - [ ] 1 `src/matches.js`, `src/matches.test.js`: add the heading, the status and Try-again choice per result
@@ -102,8 +102,8 @@ answer `search.json` from fixtures in `e2e/`.
   This builds AC13 and lets the other cases be tested without Open Library.
 - [ ] 4 `e2e/matches-panel.spec.js`: cover the QA matrix's e2e rows. Use a held route released by the test for slow
   and late answers, and Playwright's clock for the 8 s timeout. This proves the ACs in a real browser.
-- [ ] 5 `docs/product/EXPERIENCE.md`: change the match button copy to "<title>, <details line>" (Q1's recommended
-  answer). This keeps the doc and the build in step.
+- [ ] 5 `docs/product/EXPERIENCE.md`: change the match button copy to "<title>, <details line>" (decision
+  1). This keeps the doc and the build in step.
 
 ## QA matrix
 - [ ] H1 Search held; add "Dune" → row "Dune" shown and in `localStorage.books` before the answer; panel shows "Matches for “Dune” from Open Library", "Looking up…" and Skip details (check: e2e)
@@ -149,12 +149,14 @@ answer `search.json` from fixtures in `e2e/`.
 - DW-4 the accessible name "View Dune on Open Library" does not contain the visible "View on Open Library": left, it
   waits on the owner's choice of wording, and this story doesn't touch that link.
 
+## Decisions from the owner
+- 1 The match button's accessible name is "<title>, <detailsLine>" (for example "Dune, Frank Herbert · 1965"), not
+  EXPERIENCE's "<title>, <authors>, <year>", so the name holds the button's visible text (WCAG 2.5.3). Task 5 updates
+  EXPERIENCE.md's copy line to match (owner, 2026-12-10: recommended).
+- 2 Escape closes the panel only when focus is inside the panel, as EXPERIENCE says, not from the Add field (owner,
+  2026-12-10: recommended).
+
 ## Assumptions
-- Q1 (contradiction) The match name follows the issue, "<title>, <detailsLine>" (for example "Dune, Frank Herbert ·
-  1965"), so it holds the button's visible text (WCAG 2.5.3, the problem DW-4 raises). EXPERIENCE says "A match
-  button's accessible name is "<title>, <authors>, <year>"". Task 5 brings EXPERIENCE in line.
-- Q2 (ambiguity) Escape closes the panel only when focus is inside it, as EXPERIENCE says ("Escape anywhere in the
-  panel skips details"), not from the Add field.
 - The "at a limit" state's "Not here? Skip details." shows when exactly five matches are drawn (EXPERIENCE's "at a
   limit" row and the mockup); the issue doesn't name it, and nothing contradicts it.
 - The hand-off screenshots stay as they are: the panel is closed on load, so `scripts/screens.js` needs no search
