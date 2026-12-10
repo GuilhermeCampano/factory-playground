@@ -1,0 +1,34 @@
+name: Hand-off screens
+
+# The factory dispatches this on a story's branch before it hands the PR over (factory.json
+# handoff.workflows): it takes phone and desktop screenshots of the page and commits them to
+# docs/screens/ on that branch, so the PR shows the page as it now looks.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host
+    env:
+      CI: '1'
+      HOME: /root
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/screens.js
+      - name: Commit changed screens
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/screens
+          if git diff --cached --quiet; then echo 'Screens unchanged'; exit 0; fi
+          git commit -m 'Hand-off screens'
+          git push origin "HEAD:$GITHUB_REF_NAME"
