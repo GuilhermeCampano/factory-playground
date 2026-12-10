@@ -146,6 +146,8 @@ answer `search.json` from fixtures in `e2e/`.
 - `node scripts/screens.js` → screenshots unchanged apart from layout, with no unrouted request (the panel is closed on load)
 
 ## Deferred items
+- DW-1 importBooks builds a fresh book and drops `details`: left, it is BOOK-06's job (#35, waiting on #17), and
+  this story only calls `src/list.js`, without changing it.
 - DW-4 the accessible name "View Dune on Open Library" does not contain the visible "View on Open Library": left, it
   waits on the owner's choice of wording, and this story doesn't touch that link.
 
