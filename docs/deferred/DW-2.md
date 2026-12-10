@@ -5,7 +5,7 @@ kind: deferred
 status: open
 found: '#41'
 round: 1
-where: e2e/book-details-row.spec.js P1
+where: e2e/book-details-row.spec.js:340
 created: 2026-12-10
 updated: 2026-12-10
 ---
