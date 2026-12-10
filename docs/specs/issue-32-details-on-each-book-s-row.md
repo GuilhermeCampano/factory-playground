@@ -107,7 +107,7 @@ Open Library cover request from fixtures in `e2e/` (AD-4).
   without details) – AC9, AC10
 - [x] 5 `e2e/*.spec.js` (existing) – import `test` and `expect` from `./openlibrary.js` instead of `@playwright/test`;
   nothing else changes – AC9
-- [ ] 6 `e2e/book-details-row.spec.js` – the QA matrix's `e2e` rows – AC1–AC9
+- [x] 6 `e2e/book-details-row.spec.js` – the QA matrix's `e2e` rows – AC1–AC9
 - [ ] 7 `scripts/screens.js` – before each screenshot, call `routeOpenLibrary(page)`, seed `books` with the fixture
   list, reload, wait for the covers to load, then shoot; fail if a request to Open Library went unrouted – AC10
 
