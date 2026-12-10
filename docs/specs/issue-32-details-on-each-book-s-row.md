@@ -100,7 +100,7 @@ Open Library cover request from fixtures in `e2e/` (AD-4).
   `flex: 1; min-width: 0; overflow-wrap: anywhere`; details line 13/18 #6b675f; text buttons (no border or background,
   underlined, 13 px, Ink, min 24×24, Focus outline) with a 16 px gap that wrap; the read strike-through on the title
   only; under 480 px the stars stay on their own line and Remove follows the title block – AC7, AC8
-- [ ] 4 `e2e/openlibrary.js`, `e2e/fixtures/` – an exported `routeOpenLibrary(page)` that answers
+- [x] 4 `e2e/openlibrary.js`, `e2e/fixtures/` – an exported `routeOpenLibrary(page)` that answers
   `https://covers.openlibrary.org/b/id/<id>-M.jpg?default=false` with the fixture image for known ids and `404` for
   others, records any other request to either origin and aborts it, plus a `test` extended with an automatic fixture
   that calls it and fails the test if anything was recorded; export the seeded books (with cover, without `coverId`,
