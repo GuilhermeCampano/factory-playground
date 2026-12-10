@@ -39,7 +39,7 @@ The list lives only in one browser's localStorage. Moving it to another browser 
 - `docs/ideas/export-import.md` is the brief, the source of the format and the merge rules. Read it only; do not edit it.
 
 ## Tasks
-- [ ] 1 `src/list.js`: make three changes. (1) Pull the id recipe in `addBook` into a small private `newId()`, without changing how `addBook` behaves. (2) Add `exportBooks(list)`, which returns `JSON.stringify({ version: 1, books: list }, null, 2)`. (3) Add `importBooks(list, text)`, which refuses the file per AC3, then takes each entry in order: it cleans the entry per AC6 and AC7, checks for a duplicate against ids and normalised titles (`trim().toLowerCase()`) of the list as it grows, and appends the book. A fresh id is regenerated until it is unused in the growing list. Also add `importMessage(result)` per AC9. This keeps one source of truth for the brief's rules.
+- [x] 1 `src/list.js`: make three changes. (1) Pull the id recipe in `addBook` into a small private `newId()`, without changing how `addBook` behaves. (2) Add `exportBooks(list)`, which returns `JSON.stringify({ version: 1, books: list }, null, 2)`. (3) Add `importBooks(list, text)`, which refuses the file per AC3, then takes each entry in order: it cleans the entry per AC6 and AC7, checks for a duplicate against ids and normalised titles (`trim().toLowerCase()`) of the list as it grows, and appends the book. A fresh id is regenerated until it is unused in the growing list. Also add `importMessage(result)` per AC9. This keeps one source of truth for the brief's rules.
 - [ ] 2 `src/list.test.js`: add one unit test for each H, F, E, I and P row below, named by its row id like the existing tests. This proves the contract without a browser.
 
 ## QA matrix
