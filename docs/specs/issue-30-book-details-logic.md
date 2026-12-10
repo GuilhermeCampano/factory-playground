@@ -9,7 +9,7 @@ impact: high
 impact_reason: Adds an optional `details` field to the books stored in localStorage and sets the one rule that reads it.
 status: building
 baseline: '217b25d'
-review_round: 0
+review_round: 1
 updated: 2026-12-10
 ---
 # Book details logic (#30)
@@ -107,3 +107,11 @@ changes yet: BOOK-03 draws the details.
 - `detailsLine` takes details as `detailsOf` returns them (or `null`), and is not itself a validator.
 - `docs/product/architecture.md` AD-2 names the import story "BOOK-05", while the epic's stories table has it as
   BOOK-06 ("Import keeps book details", #35). That doesn't change this story; the import is left to #35.
+
+## Review log
+
+### Round 1 · 2026-12-10
+Reviewers: builder: solo
+Findings:
+- N1 [nit] No test covers `setDetails` with valid details on a book whose stored details are malformed. The code replaces them with the clean value, the same path as H2. (src/list.test.js) → posted
+Fixed: the Builder patched its own findings before opening the PR
