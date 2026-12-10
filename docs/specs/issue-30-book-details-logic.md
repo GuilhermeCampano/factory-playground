@@ -65,7 +65,7 @@ changes yet: BOOK-03 draws the details.
 - `docs/product/architecture.md` – AD-2, the rule these functions implement (read only).
 
 ## Tasks
-- [ ] 1 `src/list.js` – add and export `detailsOf(book)`, `setDetails(list, id, details)`, `coverUrl(coverId)`,
+- [x] 1 `src/list.js` – add and export `detailsOf(book)`, `setDetails(list, id, details)`, `coverUrl(coverId)`,
   `workUrl(key)` and `detailsLine(details)` as AD-2 and AC1–AC10 say; `detailsOf` builds a fresh object from the four
   known fields only; `setDetails` follows `setRating`'s shape (unknown id or rejected value → same list) – one rule for
   every reader of details.
