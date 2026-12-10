@@ -1,8 +1,10 @@
 // A reading list: plain data in, plain data out. The page keeps it in localStorage.
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
 export function addBook(list, title) {
   const clean = title.trim();
   if (!clean) return list;
-  return [...list, { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: clean, read: false }];
+  return [...list, { id: newId(), title: clean, read: false }];
 }
 
 export function toggleRead(list, id) {
@@ -49,4 +51,57 @@ export function byStatus(list, filter) {
   if (filter === 'unread') return list.filter((b) => b.read !== true);
   if (filter === 'read') return list.filter((b) => b.read === true);
   return [...list];
+}
+
+// The export file (#17): { version: 1, books }, each book exactly as stored, 2-space indents.
+export function exportBooks(list) {
+  return JSON.stringify({ version: 1, books: list }, null, 2);
+}
+
+const titleKey = (title) => (typeof title === 'string' ? title.trim().toLowerCase() : null);
+
+// Merges an export file into the list. Returns { list, added, duplicates, unreadable },
+// or null when the file is refused. Never changes or removes a book already in the list.
+export function importBooks(list, text) {
+  if (typeof text !== 'string') return null;
+  let data;
+  try {
+    data = JSON.parse(text.replace(/^\uFEFF/, ''));
+  } catch {
+    return null;
+  }
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) return null;
+  if (data.version !== 1 || !Array.isArray(data.books)) return null;
+
+  const ids = new Set(list.map((b) => b.id));
+  const titles = new Set(list.map((b) => titleKey(b.title)));
+  const added = [];
+  let duplicates = 0;
+  let unreadable = 0;
+  for (const entry of data.books) {
+    if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) { unreadable++; continue; }
+    const title = typeof entry.title === 'string' ? entry.title.trim() : '';
+    if (!title) { unreadable++; continue; }
+    const hasId = typeof entry.id === 'string' && entry.id !== '';
+    if ((hasId && ids.has(entry.id)) || titles.has(titleKey(title))) { duplicates++; continue; }
+    let id = hasId ? entry.id : newId();
+    while (!hasId && ids.has(id)) id = newId();
+    const book = { id, title, read: entry.read === true };
+    const rating = ratingOf(entry);
+    if (rating !== null) book.rating = rating;
+    ids.add(id);
+    titles.add(titleKey(title));
+    added.push(book);
+  }
+  return { list: [...list, ...added], added: added.length, duplicates, unreadable };
+}
+
+// The status-line copy for an import result (null = refused file).
+export function importMessage(result) {
+  if (result === null) return "That file isn't a reading list export. Nothing changed.";
+  const { added, duplicates, unreadable } = result;
+  let msg = added === 0 ? 'No new books in that file.' : `Added ${added} ${added === 1 ? 'book' : 'books'}.`;
+  if (duplicates > 0) msg += ` ${duplicates} already in your list.`;
+  if (unreadable > 0) msg += ` ${unreadable} couldn't be read.`;
+  return msg;
 }
