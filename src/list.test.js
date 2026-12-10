@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating, byRating, byStatus, exportBooks, importBooks, importMessage } from './list.js';
+import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating, byRating, byStatus, exportBooks, importBooks, importMessage, detailsOf, setDetails, coverUrl, workUrl, detailsLine } from './list.js';
 
 test('adds a book, trimmed and unread', () => {
   const [b] = addBook([], '  Dune ');
@@ -492,4 +492,205 @@ test('P1 1,000 books into 1,000 with half duplicates, under 100 ms', () => {
 test('P2 1,000 books with no ids get 1,000 unique ids', () => {
   const r = importBooks([], file(Array.from({ length: 1000 }, (_, i) => ({ title: `Book ${i}` }))));
   assert.equal(new Set(ids(r.list)).size, 1000);
+});
+
+// Book details (#30, BOOK-01)
+const DUNE = { key: '/works/OL893414W', authors: ['Frank Herbert'], year: 1965, coverId: 11481354 };
+const withDetails = (details) => ({ id: 'd', title: 'Dune', read: false, details });
+const three = () => [
+  { id: 'a', title: 'Emma', read: true },
+  { id: 'b', title: 'Dune', read: false, rating: 4 },
+  { id: 'c', title: 'Kindred', read: false },
+];
+
+test('H1 Valid details → detailsOf returns an equal, new object', () => {
+  const book = withDetails({ ...DUNE });
+  const d = detailsOf(book);
+  assert.deepEqual(d, DUNE);
+  assert.notEqual(d, book.details);
+  assert.notEqual(d.authors, book.details.authors);
+});
+
+test('H2 setDetails on the middle of three books → only that book gains them', () => {
+  const list = three();
+  const out = setDetails(list, 'b', DUNE);
+  assert.notEqual(out, list);
+  assert.equal(out[0], list[0]);
+  assert.equal(out[2], list[2]);
+  assert.deepEqual(out[1], { id: 'b', title: 'Dune', read: false, rating: 4, details: detailsOf({ details: DUNE }) });
+});
+
+test('H3 setDetails(list, id, null) → no details key; title, read and rating kept', () => {
+  const list = setDetails(three(), 'b', DUNE);
+  const out = setDetails(list, 'b', null);
+  assert.equal('details' in out[1], false);
+  assert.deepEqual(out[1], { id: 'b', title: 'Dune', read: false, rating: 4 });
+});
+
+test('H4 coverUrl and workUrl → the exact Open Library addresses', () => {
+  assert.equal(coverUrl(11481354), 'https://covers.openlibrary.org/b/id/11481354-M.jpg?default=false');
+  assert.equal(workUrl('/works/OL893414W'), 'https://openlibrary.org/works/OL893414W');
+});
+
+test('H5 detailsLine with one, two, three and five authors, with and without a year', () => {
+  assert.equal(detailsLine({ key: DUNE.key, authors: ['Frank Herbert'] }), 'Frank Herbert');
+  assert.equal(detailsLine({ key: DUNE.key, authors: ['Frank Herbert'], year: 1965 }), 'Frank Herbert · 1965');
+  assert.equal(detailsLine({ key: DUNE.key, authors: ['Ann VanderMeer', 'Jeff VanderMeer'] }), 'Ann VanderMeer, Jeff VanderMeer');
+  assert.equal(
+    detailsLine({ key: DUNE.key, authors: ['Ann VanderMeer', 'Jeff VanderMeer', 'C'] }),
+    'Ann VanderMeer, Jeff VanderMeer and 1 more',
+  );
+  assert.equal(
+    detailsLine({ key: DUNE.key, authors: ['Ursula K. Le Guin', 'Brian Attebery', 'C', 'D', 'E'], year: 2016 }),
+    'Ursula K. Le Guin, Brian Attebery and 3 more · 2016',
+  );
+});
+
+test('F1 No details, null, a string, a number, an array → detailsOf returns null', () => {
+  assert.equal(detailsOf({ id: 'x', title: 'T', read: false }), null);
+  for (const details of [null, 'details', 42, [DUNE]]) assert.equal(detailsOf(withDetails(details)), null);
+});
+
+test('F2 key missing or malformed → null', () => {
+  const { key, ...noKey } = DUNE;
+  assert.equal(detailsOf(withDetails(noKey)), null);
+  for (const bad of [42, 'x', '.evil.com/works/OL1W', '/works/OL1W/x', 'https://evil.com/works/OL1W', '/works/OL1W\n', '/works/OLW', '/books/OL1M']) {
+    assert.equal(detailsOf(withDetails({ ...DUNE, key: bad })), null, JSON.stringify(bad));
+  }
+});
+
+test('F3 bad year and coverId → those fields absent, key and authors kept', () => {
+  for (const year of ['1965', 0, 10000, 1965.5]) {
+    const d = detailsOf(withDetails({ ...DUNE, year }));
+    assert.equal('year' in d, false, JSON.stringify(year));
+    assert.equal(d.key, DUNE.key);
+    assert.deepEqual(d.authors, DUNE.authors);
+  }
+  for (const coverId of [0, -3, '1', 1.5, NaN]) {
+    const d = detailsOf(withDetails({ ...DUNE, coverId }));
+    assert.equal('coverId' in d, false, String(coverId));
+    assert.equal(d.key, DUNE.key);
+    assert.deepEqual(d.authors, DUNE.authors);
+  }
+});
+
+test('F4 authors missing, a string, or an object → authors: []', () => {
+  const { authors, ...noAuthors } = DUNE;
+  assert.deepEqual(detailsOf(withDetails(noAuthors)).authors, []);
+  assert.deepEqual(detailsOf(withDetails({ ...DUNE, authors: 'Frank Herbert' })).authors, []);
+  assert.deepEqual(detailsOf(withDetails({ ...DUNE, authors: { 0: 'Frank Herbert' } })).authors, []);
+});
+
+test('F5 extra fields in stored details → not returned by detailsOf nor stored by setDetails', () => {
+  const stored = JSON.parse(
+    '{"key":"/works/OL893414W","authors":["Frank Herbert"],"coverUrl":"https://evil.com/x.jpg","__proto__":{"polluted":1},"constructor":"x"}',
+  );
+  const d = detailsOf(withDetails(stored));
+  assert.deepEqual(Object.keys(d), ['key', 'authors']);
+  assert.equal(Object.getPrototypeOf(d), Object.prototype);
+  assert.equal(d.polluted, undefined);
+  const out = setDetails(three(), 'b', stored);
+  assert.deepEqual(Object.keys(out[1].details), ['key', 'authors']);
+  assert.equal(out[1].details.coverUrl, undefined);
+  assert.equal(out[1].details.polluted, undefined);
+});
+
+test('F6 setDetails with an unknown id, { key: "x" } or undefined → the same list', () => {
+  const list = three();
+  assert.equal(setDetails(list, 'nope', DUNE), list);
+  assert.equal(setDetails(list, 'b', { key: 'x' }), list);
+  assert.equal(setDetails(list, 'b', undefined), list);
+  assert.equal(setDetails(list, 'nope', null), list);
+});
+
+test('F7 coverUrl / workUrl given non-matching values → null', () => {
+  for (const v of [0, -1, 1.5, '11481354', null, NaN, undefined]) assert.equal(coverUrl(v), null, String(v));
+  for (const v of ['x', '/works/OL1W/x', '.evil.com/works/OL1W', 'https://evil.com/works/OL1W', '/works/OL1W\n', 1, null, undefined, ['/works/OL1W']]) {
+    assert.equal(workUrl(v), null, JSON.stringify(v));
+  }
+});
+
+test('E1 14 authors with bad entries → bad ones dropped, first 10 kept in order; 200 chars kept', () => {
+  const a200 = 'a'.repeat(200);
+  const a201 = 'b'.repeat(201);
+  const authors = ['A1', '', 'A2', 42, a200, null, 'A4', a201, 'A5', 'A6', 'A7', 'A8', 'A9', 'A10'];
+  const d = detailsOf(withDetails({ ...DUNE, authors: [...authors] }));
+  assert.deepEqual(d.authors, ['A1', 'A2', a200, 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10']);
+  // with 12 good names left after dropping, only the first 10 are kept
+  const more = detailsOf(withDetails({ ...DUNE, authors: [...authors, 'A11', 'A12'] }));
+  assert.deepEqual(more.authors, d.authors);
+});
+
+test('E2 detailsLine edge cases: no authors and no year, year only, null', () => {
+  assert.equal(detailsLine({ key: DUNE.key, authors: [] }), '');
+  assert.equal(detailsLine({ key: DUNE.key, authors: [], year: 1965 }), '1965');
+  assert.equal(detailsLine(null), '');
+});
+
+test('E3 year 1 and 9999, coverId 1 → kept', () => {
+  assert.equal(detailsOf(withDetails({ ...DUNE, year: 1 })).year, 1);
+  assert.equal(detailsOf(withDetails({ ...DUNE, year: 9999 })).year, 9999);
+  assert.equal(detailsOf(withDetails({ ...DUNE, coverId: 1 })).coverId, 1);
+});
+
+test('E4 malformed stored details → toggleRead, setRating, detailsOf leave it as it was', () => {
+  const bad = { key: 'x' };
+  const list = [{ id: 'm', title: 'Dune', read: false, details: bad }];
+  assert.equal(toggleRead(list, 'm')[0].details, bad);
+  assert.equal(setRating(list, 'm', 3)[0].details, bad);
+  assert.equal(setRating(setRating(list, 'm', 3), 'm', null)[0].details, bad);
+  assert.equal(detailsOf(list[0]), null);
+  assert.equal(list[0].details, bad);
+  assert.deepEqual(bad, { key: 'x' });
+});
+
+test('E5 a book saved before BOOK → existing functions behave as before; no details key', () => {
+  const list = [
+    { id: 'o1', title: 'Old', read: false, rating: 2 },
+    { id: 'o2', title: 'Older', read: true },
+  ];
+  const before = JSON.stringify(list);
+  const toggled = toggleRead(list, 'o1');
+  assert.deepEqual(toggled[0], { id: 'o1', title: 'Old', read: true, rating: 2 });
+  assert.deepEqual(setRating(list, 'o2', 5)[1], { id: 'o2', title: 'Older', read: true, rating: 5 });
+  assert.deepEqual(ids(byRating(list)), ['o1', 'o2']);
+  assert.deepEqual(ids(byStatus(list, 'read')), ['o2']);
+  assert.equal(leftToRead(list), '1 of 2 left to read');
+  for (const b of [...toggled, ...setRating(list, 'o2', 5), ...byRating(list), ...byStatus(list, 'all')]) {
+    assert.equal('details' in b, false);
+  }
+  assert.equal(JSON.stringify(list), before);
+});
+
+test('I1 setDetails twice, then null twice → equal results; input never mutated', () => {
+  const list = three();
+  const snapshot = JSON.stringify(list);
+  const input = { ...DUNE, authors: [...DUNE.authors] };
+  const inputSnap = JSON.stringify(input);
+  const once = setDetails(list, 'b', input);
+  const twice = setDetails(once, 'b', input);
+  assert.deepEqual(twice, once);
+  const cleared = setDetails(twice, 'b', null);
+  assert.deepEqual(setDetails(cleared, 'b', null), cleared);
+  assert.equal(JSON.stringify(list), snapshot);
+  assert.equal(JSON.stringify(input), inputSnap);
+  assert.notEqual(once[1].details, input);
+  assert.deepEqual(once[1].details, DUNE);
+});
+
+test('A1 markup in an author name → detailsLine returns it verbatim', () => {
+  assert.equal(detailsLine({ key: DUNE.key, authors: ['<b>Frank</b>'] }), '<b>Frank</b>');
+  assert.equal(
+    detailsLine({ key: DUNE.key, authors: ['<img src=x onerror=alert(1)>'], year: 1965 }),
+    '<img src=x onerror=alert(1)> · 1965',
+  );
+});
+
+test('P1 setDetails on a 1,000-book list → well under 50 ms', () => {
+  const list = Array.from({ length: 1000 }, (_, i) => ({ id: String(i), title: `Book ${i}`, read: false }));
+  const start = performance.now();
+  const out = setDetails(list, '999', DUNE);
+  const ms = performance.now() - start;
+  assert.deepEqual(out[999].details, DUNE);
+  assert.ok(ms < 50, `${ms} ms`);
 });

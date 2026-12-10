@@ -7,7 +7,7 @@ epic: BOOK
 serves: [FR-3, FR-7, NFR-2, NFR-4]
 impact: high
 impact_reason: Adds an optional `details` field to the books stored in localStorage and sets the one rule that reads it.
-status: planned
+status: building
 baseline: '217b25d'
 review_round: 0
 updated: 2026-12-10
@@ -69,7 +69,7 @@ changes yet: BOOK-03 draws the details.
   `workUrl(key)` and `detailsLine(details)` as AD-2 and AC1–AC10 say; `detailsOf` builds a fresh object from the four
   known fields only; `setDetails` follows `setRating`'s shape (unknown id or rejected value → same list) – one rule for
   every reader of details.
-- [ ] 2 `src/list.test.js` – a test per QA matrix row marked `unit`, named by its row id – proves the rule.
+- [x] 2 `src/list.test.js` – a test per QA matrix row marked `unit`, named by its row id – proves the rule.
 
 ## QA matrix
 - [ ] H1 Valid details (AC1) → `detailsOf` returns an equal, new object (check: unit)
