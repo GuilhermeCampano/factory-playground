@@ -7,7 +7,7 @@ epic: BOOK
 serves: [FR-3, FR-7, NFR-2, NFR-4]
 impact: high
 impact_reason: Adds an optional `details` field to the books stored in localStorage and sets the one rule that reads it.
-status: in-review
+status: verifying
 baseline: '217b25d'
 review_round: 2
 updated: 2026-12-10
