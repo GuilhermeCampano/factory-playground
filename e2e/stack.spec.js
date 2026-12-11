@@ -1,5 +1,8 @@
 import { test, expect } from './openlibrary.js';
 
+// Adding a book searches Open Library (BOOK-04): answer every search with no matches.
+test.beforeEach(({ search }) => search.answer({ fixture: 'search-empty.json' }));
+
 // The web app and the API run as two services on two ports (playwright.config.js starts both).
 
 test('the footer names the release the API runs', async ({ page }) => {

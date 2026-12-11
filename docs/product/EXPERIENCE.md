@@ -14,7 +14,7 @@ Stories: BOOK-02, BOOK-04, BOOK-01, BOOK-03
 2. **Page** adds "Dune" to the end of the list at once and opens Book matches under the Add form: "Matches for “Dune”
    from Open Library", with "Looking up…" while it waits.
 3. **Open Library** answers; Book matches shows up to five matches, each with its cover, title, authors and year.
-4. **Reader** picks "Dune, Frank Herbert, 1965". Book matches closes and the Dune row shows its cover, "Frank Herbert ·
+4. **Reader** picks "Dune, Frank Herbert · 1965". Book matches closes and the Dune row shows its cover, "Frank Herbert ·
    1965", and View on Open Library and Clear details. Focus is back in the Add field, ready for the next book.
 5. **Reader** who sees no right match presses Skip details instead: the row keeps just its title and a Find details
    button.
@@ -63,7 +63,8 @@ Mockup: [Book matches frames](../epics/book-details/mockups/index.html#book-matc
 | signed out | n/a: there are no accounts | |
 
 Copy: the heading is "Matches for “<title>” from Open Library" in every state. The buttons are "Try again" and
-"Skip details". A match button's accessible name is "<title>, <authors>, <year>", leaving out what the catalog lacks.
+"Skip details". A match button's accessible name is "<title>, <details line>" (for example "Dune, Frank Herbert ·
+1965"), so it holds the button's visible text; ", <details line>" is left out when the catalog has no authors or year.
 
 ## Feedback
 
