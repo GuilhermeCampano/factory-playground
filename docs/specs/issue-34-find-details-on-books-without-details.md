@@ -9,7 +9,7 @@ impact: high
 impact_reason: Picking a match after Find details writes `details` into the stored list (localStorage `books`), and it adds a new way for the page to send titles to Open Library in production.
 status: in-review
 baseline: '29bd97b'
-review_round: 1
+review_round: 2
 updated: 2026-12-11
 ---
 # Find details on books without details (#34)
@@ -173,3 +173,12 @@ Findings:
 - N1 [nit] If the View link or Find details can't be found after a close (which should not happen while removing the book closes the panel), focus goes to the Add field. That fallback is not tested. (index.html focusAfterClose) → posted
 - N2 [nit] When the heading takes focus from code, it shows the browser's default focus style, not the DESIGN 2 px outline. The heading is not a control, so no rule asks for that outline. (index.html #matches-heading) → posted
 Fixed: the Builder patched its own findings before opening the PR
+
+### Round 2 · 2026-12-11
+Reviewers: blind, edge cases, verification gap, acceptance, dependency-free
+Findings:
+- N1 [nit] The Clear details half of I5 would still pass if the double-click guard were removed from clear.onclick. dblclick() sends both clicks at Clear details's old coordinates, and after the redraw Find details is at the left of the title block, so the second click probably misses it. Fix: click Clear details, dispatch a click with detail:2 on that book's [data-control=find] button, and assert no search request. (e2e/find-details.spec.js:645) → posted
+- N2 [nit] A bare row now has a two-line title block but only li.has-details has align-items:flex-start. Bare rows centre their checkbox, stars and Remove against the taller block, while rows with details top-align. Cosmetic. Fix: top-align rows whose title block has two lines, bare rows included. (index.html:18) → posted
+- D1 [deferred] Holding Enter on Skip details, a match or Clear details sends the key repeat to the new focus target (Find details or the View link). That reopens the panel and sends a second search, or opens the link in a new tab. Same class as DW-5, but reachable from more controls. Not run in a browser. (index.html:dismiss/focusAfterClose and clear.onclick) → logged as DW-9
+- P1 [pre-existing] The click guard drops only the second click of a burst, so a triple-click on Find details sends a second search. The guard design predates this change (pick and Try again have the same limit). (index.html:268-275) → logged as DW-10
+Fixed: nothing
