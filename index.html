@@ -64,7 +64,7 @@
     <button>Add</button>
   </form>
   <section id="matches" class="matches" aria-labelledby="matches-heading" hidden>
-    <h2 id="matches-heading"></h2>
+    <h2 id="matches-heading" tabindex="-1"></h2>
     <p id="matches-status" class="matches-status" aria-live="polite"></p>
     <div id="matches-list" class="matches-list"></div>
     <div class="matches-actions">
@@ -83,7 +83,7 @@
 import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating, byRating, detailsOf, setDetails, coverUrl, workUrl, detailsLine } from './src/list.js';
 import { versionLine } from './src/version.js';
 import { searchCatalog } from './src/catalog.js';
-import { matchesHeading, panelState, matchName } from './src/matches.js';
+import { matchesHeading, panelState, matchName, closeFocus, findDetailsName } from './src/matches.js';
 import { API_URL } from './config.js';
 let list = JSON.parse(localStorage.getItem('books') || '[]');
 const save = () => { localStorage.setItem('books', JSON.stringify(list)); render(); };
@@ -95,8 +95,8 @@ sort.onchange = () => {
   else localStorage.removeItem('sortByRating');
   render();
 };
-// Set by Clear details: the id of the book whose read checkbox takes focus after the redraw.
-let focusReadOf = null;
+// A row's Find details button or View link, found again by its book's id (the list is redrawn from scratch).
+const rowControl = (id, control) => [...document.querySelectorAll('#books [data-control]')].find((c) => c.dataset.book === id && c.dataset.control === control) ?? null;
 // The 40×60 placeholder box, for details with no cover or a cover that fails to load.
 const coverBox = () => Object.assign(document.createElement('div'), { className: 'cover' });
 function cover(details, width = 40, height = 60) {
@@ -126,7 +126,7 @@ function render() {
     const del = Object.assign(document.createElement('button'), { textContent: 'Remove' });
     del.setAttribute('aria-label', `Remove ${b.title}`);
     del.onclick = () => {
-      if (panel !== null && panel.id === b.id) closePanel(false);
+      if (panel !== null && panel.id === b.id) closePanel();
       list = removeBook(list, b.id);
       save();
     };
@@ -146,39 +146,51 @@ function render() {
       stars.append(star);
     }
     const details = detailsOf(b);
+    // The title block: the title, then the details line and the text buttons under it.
+    const block = Object.assign(document.createElement('div'), { className: 'title-block' });
+    block.append(title);
     if (details === null) {
-      li.append(box, title, stars, del);
+      // No details, or details detailsOf rejects (kept as stored until a pick): Find details alone under the title.
+      const find = Object.assign(document.createElement('button'), { type: 'button', className: 'text-button', textContent: 'Find details' });
+      find.setAttribute('aria-label', findDetailsName(b.title));
+      find.dataset.book = b.id;
+      find.dataset.control = 'find';
+      find.onclick = () => findDetails(b);
+      const actions = Object.assign(document.createElement('div'), { className: 'details-actions' });
+      actions.append(find);
+      block.append(actions);
+      li.append(box, block, stars, del);
       return li;
     }
     li.classList.add('has-details');
-    // The title block: the title, the details line (left out when empty), then the two text buttons.
-    const block = Object.assign(document.createElement('div'), { className: 'title-block' });
-    block.append(title);
     const line = detailsLine(details);
     if (line) block.append(Object.assign(document.createElement('div'), { className: 'details-line', textContent: line }));
     const actions = Object.assign(document.createElement('div'), { className: 'details-actions' });
     const link = Object.assign(document.createElement('a'), { className: 'text-button', href: workUrl(details.key), target: '_blank', rel: 'noopener noreferrer', textContent: 'View on Open Library' });
     link.setAttribute('aria-label', `View ${b.title} on Open Library`);
+    link.dataset.book = b.id;
+    link.dataset.control = 'view';
     const clear = Object.assign(document.createElement('button'), { type: 'button', className: 'text-button', textContent: 'Clear details' });
     clear.setAttribute('aria-label', `Clear details for ${b.title}`);
-    clear.onclick = () => { list = setDetails(list, b.id, null); focusReadOf = b.id; save(); };
+    clear.onclick = () => {
+      pressedAt = Date.now();
+      list = setDetails(list, b.id, null);
+      save();
+      rowControl(b.id, 'find')?.focus();
+    };
     actions.append(link, clear);
     block.append(actions);
     li.append(box, cover(details), block, stars, del);
     return li;
   }));
-  if (focusReadOf !== null) {
-    const id = focusReadOf;
-    focusReadOf = null;
-    const again = [...ul.querySelectorAll('input[type=checkbox]')].find((c) => c.dataset.book === id);
-    if (again) again.focus();
-  } else if (focused) {
+  if (focused) {
     const again = [...ul.querySelectorAll('button.star')].find((s) => s.dataset.book === focused.id && s.dataset.star === focused.n);
     if (again) again.focus();
   }
 }
 // Book matches (BOOK-04): open for one book at a time, never stored, so a reload closes it.
-// panel = { id, title, controller }; a result counts only while its controller is still the panel's.
+// panel = { id, title, opener, controller }; a result counts only while its controller is still the panel's.
+// opener is 'add' or 'find' (BOOK-05): it picks the `none` copy and where focus goes on close, and Try again keeps it.
 let panel = null;
 const matchesBox = document.getElementById('matches');
 const matchesStatus = document.getElementById('matches-status');
@@ -186,6 +198,7 @@ const matchesList = document.getElementById('matches-list');
 const retry = document.getElementById('matches-retry');
 const skip = document.getElementById('matches-skip');
 const addField = document.getElementById('title');
+const heading = document.getElementById('matches-heading');
 function drawPanel(state) {
   // Set only on a change, so the live region announces each state once.
   if (matchesStatus.textContent !== state.status) matchesStatus.textContent = state.status;
@@ -211,29 +224,45 @@ function search() {
   drawPanel(panelState(panel.title, null));
   searchCatalog(panel.title, { signal: controller.signal }).then((result) => {
     if (panel === null || panel.controller !== controller) return;
-    const state = panelState(panel.title, result);
+    const state = panelState(panel.title, result, panel.opener);
     if (state !== null) drawPanel(state);
   });
 }
-function openPanel(book) {
+function openPanel(book, opener) {
   if (panel !== null) panel.controller.abort();
-  panel = { id: book.id, title: book.title, controller: null };
-  document.getElementById('matches-heading').textContent = matchesHeading(book.title);
+  panel = { id: book.id, title: book.title, opener, controller: null };
+  heading.textContent = matchesHeading(book.title);
   matchesStatus.textContent = '';
   matchesBox.hidden = false;
   search();
 }
-function closePanel(focusAdd) {
-  if (panel === null) return;
+// Closes the panel and returns what it was for ({ id, opener }), or null when it was closed already.
+function closePanel() {
+  if (panel === null) return null;
+  const { id, opener } = panel;
   panel.controller.abort();
   panel = null;
   matchesBox.hidden = true;
   matchesList.replaceChildren();
   matchesStatus.textContent = '';
-  if (focusAdd) addField.focus();
+  return { id, opener };
 }
-// A pick or Try again moves things under the pointer (the panel closes, Try again hides and Skip details takes its
-// place), so the second click of a double-click would land on something else: drop it.
+// Focus after a close, by src/matches.js's rule; call it after any redraw, as it finds the row's control by id.
+function focusAfterClose(closed, picked) {
+  const target = closeFocus(closed.opener, picked);
+  const control = target === 'add' ? null : rowControl(closed.id, target);
+  (control ?? addField).focus();
+}
+// Find details on a row (BOOK-05): one search for its title, the panel scrolled into view and its heading focused.
+function findDetails(book) {
+  pressedAt = Date.now();
+  openPanel(book, 'find');
+  matchesBox.scrollIntoView({ block: 'nearest' });
+  heading.focus({ preventScroll: true });
+}
+// A pick, Try again, Find details or Clear details moves things under the pointer (the panel closes, Try again hides
+// and Skip details takes its place, Clear details becomes Find details), so the second click of a double-click would
+// land on something else, or press Find details again: drop it.
 // Its mousedown is cancelled too, so focus stays where the press put it. Only that one second click is dropped.
 let pressedAt = -Infinity;
 const secondClick = (e) => e.detail > 1 && Date.now() - pressedAt < 1000;
@@ -247,19 +276,23 @@ document.addEventListener('click', (e) => {
 function pick(match) {
   if (panel === null) return;
   pressedAt = Date.now();
-  const id = panel.id;
-  closePanel(true);
-  list = setDetails(list, id, match.details);
+  const closed = closePanel();
+  list = setDetails(list, closed.id, match.details);
   save();
+  focusAfterClose(closed, true);
 }
 retry.onclick = () => {
   if (panel === null || retry.hidden) return;
   pressedAt = Date.now();
   search();
 };
-skip.onclick = () => closePanel(true);
+function dismiss() {
+  const closed = closePanel();
+  if (closed !== null) focusAfterClose(closed, false);
+}
+skip.onclick = dismiss;
 matchesBox.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { e.preventDefault(); closePanel(true); }
+  if (e.key === 'Escape') { e.preventDefault(); dismiss(); }
 });
 document.getElementById('add').onsubmit = (e) => {
   e.preventDefault();
@@ -268,7 +301,7 @@ document.getElementById('add').onsubmit = (e) => {
   addField.value = '';
   save();
   // The book is added and saved first; only then does the search start (an empty title adds nothing and opens nothing).
-  if (list !== before) openPanel(list[list.length - 1]);
+  if (list !== before) openPanel(list[list.length - 1], 'add');
 };
 render();
 // The footer names the release the API runs; it stays empty if the API does not answer.

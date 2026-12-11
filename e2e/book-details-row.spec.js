@@ -8,6 +8,7 @@ const rows = (page) => page.locator('#books li');
 const row = (page, title) => rows(page).filter({ has: page.getByLabel(`Read ${title}`, { exact: true }) });
 const viewLink = (page, title) => page.getByRole('link', { name: `View ${title} on Open Library`, exact: true });
 const clearButton = (page, title) => page.getByRole('button', { name: `Clear details for ${title}`, exact: true });
+const findButton = (page, title) => page.getByRole('button', { name: `Find details for ${title}`, exact: true });
 const star = (page, title, n) => page.getByRole('button', { name: `Rate ${title} ${n} ${n === 1 ? 'star' : 'stars'}`, exact: true });
 
 // Seeds `books` before the page reads them. A string is stored as is, anything else as JSON.
@@ -64,7 +65,7 @@ test('H2 View on Open Library links to the work and opens it in a new tab', asyn
   expect(rel).toContain('noreferrer');
 });
 
-test('H3 Clear details on a read, rated Dune → stored without details, plain row, Read Dune focused', async ({ page }) => {
+test('H3 Clear details on a read, rated Dune → stored without details, plain row, Find details for Dune focused', async ({ page }) => {
   await seed(page, [dune({ read: true, rating: 4 })]);
   await clearButton(page, 'Dune').click();
   const [book] = await stored(page);
@@ -72,7 +73,7 @@ test('H3 Clear details on a read, rated Dune → stored without details, plain r
   expect('details' in book).toBe(false);
   await expect(row(page, 'Dune').locator('.cover')).toHaveCount(0);
   await expect(row(page, 'Dune').locator('.details-line')).toHaveCount(0);
-  await expect(page.getByLabel('Read Dune', { exact: true })).toBeFocused();
+  await expect(findButton(page, 'Dune')).toBeFocused();
 });
 
 test('H4 Clear details on one of two books leaves the other\'s details and row as they were', async ({ page }) => {
@@ -125,7 +126,11 @@ test('F3 malformed details show as before and the stored books stay byte for byt
     await expect(li.locator('.stars')).toHaveCount(1);
     await expect(li.getByRole('button', { name: `Remove ${t}`, exact: true })).toBeVisible();
   }
-  await expect(page.locator('#books .cover, #books .details-line, #books .title-block')).toHaveCount(0);
+  await expect(page.locator('#books .cover, #books .details-line')).toHaveCount(0);
+  // BOOK-05: a row without usable details shows Find details under its title, and nothing else in the title block.
+  for (const t of ['A', 'B', 'C', 'D', 'E']) {
+    await expect(row(page, t).locator('.title-block a, .title-block button')).toHaveText(['Find details']);
+  }
   expect(await rawBooks(page)).toBe(raw);
 });
 
@@ -253,7 +258,8 @@ test('E8 two books titled Dune, one with details → each row\'s buttons act on 
   books = await stored(page);
   expect(books[0]).toEqual({ id: 'plain', title: 'Dune', read: false });
   expect(books[1]).toEqual({ id: 'rich', title: 'Dune', read: true });
-  await expect(page.locator('#books input[type=checkbox]').nth(1)).toBeFocused();
+  await expect(rows(page).nth(1).getByRole('button', { name: 'Find details for Dune', exact: true })).toBeFocused();
+  await expect(rows(page).nth(0).getByRole('button', { name: 'Find details for Dune', exact: true })).not.toBeFocused();
 });
 
 test('E9 sort by rating keeps each row\'s cover and details in sorted order', async ({ page }) => {
@@ -305,7 +311,7 @@ test('A1 the cover is alt="" and the buttons are named for their book', async ({
   await expect(clearButton(page, 'Dune')).toHaveCount(1);
 });
 
-test('A2 Tab goes Read, View, Clear details, five stars, Remove; Enter on Clear details lands on Read Dune', async ({ page }) => {
+test('A2 Tab goes Read, View, Clear details, five stars, Remove; Enter on Clear details lands on Find details for Dune', async ({ page }) => {
   await seed(page, [dune()]);
   await page.getByLabel('Read Dune', { exact: true }).focus();
   const order = [viewLink(page, 'Dune'), clearButton(page, 'Dune'), ...[1, 2, 3, 4, 5].map((n) => star(page, 'Dune', n)),
@@ -320,7 +326,7 @@ test('A2 Tab goes Read, View, Clear details, five stars, Remove; Enter on Clear 
   await expect(clearButton(page, 'Dune')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(row(page, 'Dune').locator('.cover')).toHaveCount(0);
-  await expect(page.getByLabel('Read Dune', { exact: true })).toBeFocused();
+  await expect(findButton(page, 'Dune')).toBeFocused();
 });
 
 test('A3 View on Open Library and Clear details are at least 24×24 and show the 2 px focus outline', async ({ page }) => {

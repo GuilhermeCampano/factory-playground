@@ -217,7 +217,8 @@ test('I2 Rate, reload, then click the same star → it clears', async ({ page })
 
 test('A1 Keyboard only: Tab reaches stars 1–5 between the checkbox and Remove; Enter and Space rate and keep focus', async ({ page }) => {
   await seed(page, [{ id: 'a', title: 'Dune', read: false }]);
-  await page.getByLabel('Read Dune').focus();
+  // BOOK-05: a row without details has Find details between the checkbox and the stars.
+  await page.getByRole('button', { name: 'Find details for Dune', exact: true }).focus();
   for (let n = 1; n <= 5; n++) {
     await page.keyboard.press('Tab');
     await expect(star(page, 'Dune', n)).toBeFocused();
