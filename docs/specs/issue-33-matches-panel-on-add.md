@@ -7,7 +7,7 @@ epic: BOOK
 serves: [FR-1, FR-2, FR-3, FR-4, FR-5, FR-11, NFR-1, NFR-3]
 impact: high
 impact_reason: Picking a match writes `details` into the stored list (localStorage `books`), and the page starts calling Open Library in production.
-status: verifying
+status: done
 baseline: 'cc46041'
 review_round: 2
 updated: 2026-12-11
@@ -184,3 +184,10 @@ Findings:
 - D1 [deferred] matchName reads match.title unguarded. A catalog doc with no title would give an unnamed button. catalog.js builds the matches, so this does not happen today. (src/matches.js:34) → logged as DW-6
 - D2 [deferred] The panel's stale-answer and open/close logic sits in index.html and is exercised only by Playwright, not npm test. This is in line with how the repo wires DOM today. (index.html:207-247) → logged as DW-7
 Fixed: nothing
+
+## Run result
+
+Score: 31 / 31 passed
+PR: #43
+Evidence: .factory/evidence/33/evidence.json
+Fix rounds: 0
