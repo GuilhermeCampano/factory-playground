@@ -5,7 +5,7 @@ kind: deferred
 status: open
 found: '#43'
 round: 2
-where: index.html:207-247
+where: index.html:207
 created: 2026-12-11
 updated: 2026-12-11
 ---
