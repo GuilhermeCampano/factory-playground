@@ -9,8 +9,8 @@ impact: high
 impact_reason: Picking a match writes `details` into the stored list (localStorage `books`), and the page starts calling Open Library in production.
 status: planned
 baseline: 'cc46041'
-review_round: 0
-updated: 2026-12-10
+review_round: 1
+updated: 2026-12-11
 ---
 # Matches panel on Add (#33)
 
@@ -163,3 +163,13 @@ answer `search.json` from fixtures in `e2e/`.
   limit" row and the mockup); the issue doesn't name it, and nothing contradicts it.
 - The hand-off screenshots stay as they are: the panel is closed on load, so `scripts/screens.js` needs no search
   route.
+
+## Review log
+
+### Round 1 · 2026-12-11
+Reviewers: builder: edge cases, builder: verification gaps
+Findings:
+- B1 [blocker] The double-click guard let the second mousedown move focus out of the Add field, and it swallowed every multi-click anywhere on the page for 1 s. It now also cancels that mousedown and drops only the one second click. (index.html double-click guard) → fixed
+- B2 [blocker] No test checked that focus moves to Skip details when Try again is pressed from the keyboard. A2 now presses Enter on Try again and checks it, and I6 checks the Add field is focused after a double-click on a match. (e2e/matches-panel.spec.js A2, I6) → fixed
+- N1 [nit] Holding Enter on Try again can auto-repeat onto Skip details once focus moves there, which closes the panel. (index.html drawPanel/retry) → posted
+Fixed: the Builder patched its own findings before opening the PR
