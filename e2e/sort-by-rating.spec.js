@@ -1,5 +1,8 @@
 import { test, expect } from './openlibrary.js';
 
+// Adding a book searches Open Library (BOOK-04): answer every search with no matches.
+test.beforeEach(({ search }) => search.answer({ fixture: 'search-empty.json' }));
+
 // Named .spec.js so `npm test` (node --test) does not pick these up. Run with `npm run e2e`.
 
 const line = (page) => page.locator('#left');

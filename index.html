@@ -232,20 +232,25 @@ function closePanel(focusAdd) {
   matchesStatus.textContent = '';
   if (focusAdd) addField.focus();
 }
-// The second click of a double-click on a match lands on whatever moved under it once the panel closed: drop it.
-let pickedAt = -Infinity;
+// A pick or Try again moves things under the pointer (the panel closes, Try again hides and Skip details takes its
+// place), so the second click of a double-click would land on something else: drop it.
+let pressedAt = -Infinity;
 document.addEventListener('click', (e) => {
-  if (e.detail > 1 && Date.now() - pickedAt < 1000) { e.preventDefault(); e.stopPropagation(); }
+  if (e.detail > 1 && Date.now() - pressedAt < 1000) { e.preventDefault(); e.stopPropagation(); }
 }, true);
 function pick(match) {
   if (panel === null) return;
-  pickedAt = Date.now();
+  pressedAt = Date.now();
   const id = panel.id;
   closePanel(true);
   list = setDetails(list, id, match.details);
   save();
 }
-retry.onclick = () => { if (panel !== null && !retry.hidden) search(); };
+retry.onclick = () => {
+  if (panel === null || retry.hidden) return;
+  pressedAt = Date.now();
+  search();
+};
 skip.onclick = () => closePanel(true);
 matchesBox.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { e.preventDefault(); closePanel(true); }
