@@ -86,7 +86,7 @@ by opener, focus target on close) are plain functions in `src/matches.js`, and `
   without details allows its Find details button.
 
 ## Tasks
-- [ ] 1 `src/matches.js`, `src/matches.test.js`: add the opener to `panelState` ("No match for “<title>” in Open
+- [x] 1 `src/matches.js`, `src/matches.test.js`: add the opener to `panelState` ("No match for “<title>” in Open
   Library." for `find`, BOOK-04's copy for `add` and by default). Add the close-focus rule and the Find details name,
   with tests. This keeps the rules out of `index.html` (and adds no more untested logic there than wiring).
 - [ ] 2 `index.html`: draw Find details under the title of each row `detailsOf` rejects, styled as the existing text

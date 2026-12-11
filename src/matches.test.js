@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { matchesHeading, panelState, matchName } from './matches.js';
+import { matchesHeading, panelState, matchName, closeFocus, findDetailsName } from './matches.js';
 
 const match = (n, details = { key: `/works/OL${n}W`, authors: [`Author ${n}`], year: 1960 + n }) => ({ title: `Book ${n}`, details });
 const matches = (count) => ({ kind: 'matches', matches: Array.from({ length: count }, (_, i) => match(i + 1)) });
@@ -68,4 +68,35 @@ test('H8 a match name holds the title and its details line', () => {
 
 test('H8 a match name without a details line is just the title', () => {
   assert.equal(matchName({ title: 'The Road to Dune', details: { key: '/works/OL3W', authors: [] } }), 'The Road to Dune');
+});
+
+test('H7 none after Find details: "No match for “<title>” in Open Library.", no Try again', () => {
+  const none = { status: 'No match for “Dnue” in Open Library.', tryAgain: false, matches: [] };
+  assert.deepEqual(panelState('Dnue', { kind: 'none' }, 'find'), none);
+  assert.deepEqual(panelState('Dnue', { kind: 'matches', matches: [] }, 'find'), none);
+});
+
+test('H7 none after Add, and by default, keeps the spelling hint', () => {
+  const status = 'No match for “Dnue”. Check the spelling: remove the book and add it again.';
+  assert.equal(panelState('Dnue', { kind: 'none' }, 'add').status, status);
+  assert.equal(panelState('Dnue', { kind: 'none' }).status, status);
+});
+
+test('H7 the opener changes nothing but the none copy', () => {
+  for (const result of [null, matches(2), matches(5), { kind: 'failed' }, { kind: 'timeout' }, { kind: 'aborted' }]) {
+    assert.deepEqual(panelState('Dune', result, 'find'), panelState('Dune', result, 'add'));
+  }
+});
+
+test('H7 close focus for every opener × picked or not', () => {
+  assert.equal(closeFocus('add', true), 'add');
+  assert.equal(closeFocus('add', false), 'add');
+  assert.equal(closeFocus('find', true), 'view');
+  assert.equal(closeFocus('find', false), 'find');
+  assert.equal(closeFocus(undefined, false), 'add');
+});
+
+test('H7 the Find details name holds its visible text and the title', () => {
+  assert.equal(findDetailsName('Gilead'), 'Find details for Gilead');
+  assert.equal(findDetailsName('<img src=x>'), 'Find details for <img src=x>');
 });
