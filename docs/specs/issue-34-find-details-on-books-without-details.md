@@ -9,7 +9,7 @@ impact: high
 impact_reason: Picking a match after Find details writes `details` into the stored list (localStorage `books`), and it adds a new way for the page to send titles to Open Library in production.
 status: planned
 baseline: '29bd97b'
-review_round: 0
+review_round: 1
 updated: 2026-12-11
 ---
 # Find details on books without details (#34)
@@ -163,3 +163,13 @@ by opener, focus target on close) are plain functions in `src/matches.js`, and `
   on Clear details lands on the Find details that takes its place and sends a search the reader did not ask for (UX-7).
 - The hand-off screenshots change only where the seeded bare Gilead row gains Find details. `scripts/screens.js` needs
   no search route, since nothing searches on load.
+
+## Review log
+
+### Round 1 · 2026-12-11
+Reviewers: builder: solo
+Findings:
+- D1 [deferred] I wrote and committed the new and changed e2e tests (find-details.spec.js, and the BOOK-03 and BOOK-02 updates) without running them, because the build skill forbids running e2e. Selectors, timing and layout checks such as E5 and I4's innerHTML comparison could still fail in a real browser. (e2e/find-details.spec.js) → logged as DW-8
+- N1 [nit] If the View link or Find details can't be found after a close (which should not happen while removing the book closes the panel), focus goes to the Add field. That fallback is not tested. (index.html focusAfterClose) → posted
+- N2 [nit] When the heading takes focus from code, it shows the browser's default focus style, not the DESIGN 2 px outline. The heading is not a control, so no rule asks for that outline. (index.html #matches-heading) → posted
+Fixed: the Builder patched its own findings before opening the PR
