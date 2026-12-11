@@ -40,6 +40,19 @@
   .controls label { display: inline-flex; align-items: center; gap: 6px; color: #1d1c1a; cursor: pointer; }
   .controls input[type=checkbox] { width: 18px; height: 18px; margin: 0; }
   .controls input[type=checkbox]:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  .matches { background: #fff; border-radius: 10px; padding: 12px; margin: 0 0 20px; overflow-wrap: anywhere; }
+  .matches[hidden] { display: none; }
+  .matches h2 { font-size: 16px; line-height: 24px; margin: 0; }
+  .matches-status { font-size: 13px; line-height: 18px; color: #6b675f; margin: 0; }
+  .matches-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; }
+  .matches-list:empty { display: none; }
+  .match { display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 24px; padding: 8px; text-align: left; border-radius: 8px; }
+  .match:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  .match .cover { width: 32px; height: 48px; }
+  .match-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .match-text > span { display: block; }
+  .matches-actions { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 8px 0 0; }
+  .matches-actions [hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -50,6 +63,15 @@
     <input id="title" type="text" placeholder="Add a book" autocomplete="off">
     <button>Add</button>
   </form>
+  <section id="matches" class="matches" aria-labelledby="matches-heading" hidden>
+    <h2 id="matches-heading"></h2>
+    <p id="matches-status" class="matches-status" aria-live="polite"></p>
+    <div id="matches-list" class="matches-list"></div>
+    <div class="matches-actions">
+      <button type="button" id="matches-retry" class="text-button">Try again</button>
+      <button type="button" id="matches-skip" class="text-button">Skip details</button>
+    </div>
+  </section>
   <p id="left" aria-live="polite"></p>
   <div class="controls">
     <label><input type="checkbox" id="sort"> Sort by rating</label>
@@ -60,6 +82,8 @@
 <script type="module">
 import { addBook, toggleRead, removeBook, leftToRead, ratingOf, setRating, byRating, detailsOf, setDetails, coverUrl, workUrl, detailsLine } from './src/list.js';
 import { versionLine } from './src/version.js';
+import { searchCatalog } from './src/catalog.js';
+import { matchesHeading, panelState, matchName } from './src/matches.js';
 import { API_URL } from './config.js';
 let list = JSON.parse(localStorage.getItem('books') || '[]');
 const save = () => { localStorage.setItem('books', JSON.stringify(list)); render(); };
@@ -75,10 +99,10 @@ sort.onchange = () => {
 let focusReadOf = null;
 // The 40×60 placeholder box, for details with no cover or a cover that fails to load.
 const coverBox = () => Object.assign(document.createElement('div'), { className: 'cover' });
-function cover(details) {
+function cover(details, width = 40, height = 60) {
   const src = coverUrl(details.coverId);
   if (src === null) return coverBox();
-  const img = Object.assign(document.createElement('img'), { className: 'cover', src, alt: '', loading: 'lazy', width: 40, height: 60 });
+  const img = Object.assign(document.createElement('img'), { className: 'cover', src, alt: '', loading: 'lazy', width, height });
   img.onerror = () => img.replaceWith(coverBox());
   return img;
 }
@@ -101,7 +125,11 @@ function render() {
     const title = Object.assign(document.createElement('span'), { className: 'title', textContent: b.title });
     const del = Object.assign(document.createElement('button'), { textContent: 'Remove' });
     del.setAttribute('aria-label', `Remove ${b.title}`);
-    del.onclick = () => { list = removeBook(list, b.id); save(); };
+    del.onclick = () => {
+      if (panel !== null && panel.id === b.id) closePanel(false);
+      list = removeBook(list, b.id);
+      save();
+    };
     const stars = document.createElement('div');
     stars.className = 'stars';
     stars.setAttribute('role', 'group');
@@ -149,12 +177,87 @@ function render() {
     if (again) again.focus();
   }
 }
+// Book matches (BOOK-04): open for one book at a time, never stored, so a reload closes it.
+// panel = { id, title, controller }; a result counts only while its controller is still the panel's.
+let panel = null;
+const matchesBox = document.getElementById('matches');
+const matchesStatus = document.getElementById('matches-status');
+const matchesList = document.getElementById('matches-list');
+const retry = document.getElementById('matches-retry');
+const skip = document.getElementById('matches-skip');
+const addField = document.getElementById('title');
+function drawPanel(state) {
+  // Set only on a change, so the live region announces each state once.
+  if (matchesStatus.textContent !== state.status) matchesStatus.textContent = state.status;
+  matchesList.replaceChildren(...state.matches.map((m) => {
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'match' });
+    button.setAttribute('aria-label', matchName(m));
+    const text = Object.assign(document.createElement('span'), { className: 'match-text' });
+    text.append(Object.assign(document.createElement('span'), { textContent: m.title }));
+    const line = detailsLine(m.details);
+    if (line) text.append(Object.assign(document.createElement('span'), { className: 'details-line', textContent: line }));
+    button.append(cover(m.details, 32, 48), text);
+    button.onclick = () => pick(m);
+    return button;
+  }));
+  // Pressing Try again hides it; focus moves on to Skip details rather than being lost.
+  if (!state.tryAgain && document.activeElement === retry) skip.focus();
+  retry.hidden = !state.tryAgain;
+}
+function search() {
+  if (panel.controller) panel.controller.abort();
+  const controller = new AbortController();
+  panel.controller = controller;
+  drawPanel(panelState(panel.title, null));
+  searchCatalog(panel.title, { signal: controller.signal }).then((result) => {
+    if (panel === null || panel.controller !== controller) return;
+    const state = panelState(panel.title, result);
+    if (state !== null) drawPanel(state);
+  });
+}
+function openPanel(book) {
+  if (panel !== null) panel.controller.abort();
+  panel = { id: book.id, title: book.title, controller: null };
+  document.getElementById('matches-heading').textContent = matchesHeading(book.title);
+  matchesStatus.textContent = '';
+  matchesBox.hidden = false;
+  search();
+}
+function closePanel(focusAdd) {
+  if (panel === null) return;
+  panel.controller.abort();
+  panel = null;
+  matchesBox.hidden = true;
+  matchesList.replaceChildren();
+  matchesStatus.textContent = '';
+  if (focusAdd) addField.focus();
+}
+// The second click of a double-click on a match lands on whatever moved under it once the panel closed: drop it.
+let pickedAt = -Infinity;
+document.addEventListener('click', (e) => {
+  if (e.detail > 1 && Date.now() - pickedAt < 1000) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+function pick(match) {
+  if (panel === null) return;
+  pickedAt = Date.now();
+  const id = panel.id;
+  closePanel(true);
+  list = setDetails(list, id, match.details);
+  save();
+}
+retry.onclick = () => { if (panel !== null && !retry.hidden) search(); };
+skip.onclick = () => closePanel(true);
+matchesBox.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { e.preventDefault(); closePanel(true); }
+});
 document.getElementById('add').onsubmit = (e) => {
   e.preventDefault();
-  const input = document.getElementById('title');
-  list = addBook(list, input.value);
-  input.value = '';
+  const before = list;
+  list = addBook(list, addField.value);
+  addField.value = '';
   save();
+  // The book is added and saved first; only then does the search start (an empty title adds nothing and opens nothing).
+  if (list !== before) openPanel(list[list.length - 1]);
 };
 render();
 // The footer names the release the API runs; it stays empty if the API does not answer.
