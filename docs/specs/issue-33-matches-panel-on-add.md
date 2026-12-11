@@ -9,7 +9,7 @@ impact: high
 impact_reason: Picking a match writes `details` into the stored list (localStorage `books`), and the page starts calling Open Library in production.
 status: in-review
 baseline: 'cc46041'
-review_round: 1
+review_round: 2
 updated: 2026-12-11
 ---
 # Matches panel on Add (#33)
@@ -173,3 +173,14 @@ Findings:
 - B2 [blocker] No test checked that focus moves to Skip details when Try again is pressed from the keyboard. A2 now presses Enter on Try again and checks it, and I6 checks the Add field is focused after a double-click on a match. (e2e/matches-panel.spec.js A2, I6) → fixed
 - N1 [nit] Holding Enter on Try again can auto-repeat onto Skip details once focus moves there, which closes the panel. (index.html drawPanel/retry) → posted
 Fixed: the Builder patched its own findings before opening the PR
+
+### Round 2 · 2026-12-11
+Reviewers: blind, edge cases, verification gap, acceptance, structure, dependency-free
+Findings:
+- N1 [nit] The double-click guard drops only one second click. On a triple-click of Try again, the third click lands on Skip details, which has taken Try again's place, and closes the panel. Fix: keep pressedAt armed until the window ends. (index.html:238-247) → posted
+- N2 [nit] LIMIT = 5 is defined in both matches.js and catalog.js. If catalog.js raises its page size alone, panelState's slice cuts the matches and the 'Not here? Skip details.' hint shows at the wrong count. Fix: export it from catalog.js and import it. (src/matches.js:5) → posted
+- N3 [nit] The same beforeEach that answers searches with search-empty.json is pasted into four specs. A later spec that adds a book and forgets it fails on the unrouted-request guard. Fix: make an empty answer the default in the search fixture. (e2e/stack.spec.js:3) → posted
+- P1 [pre-existing] Holding Enter on Try again can auto-repeat onto Skip details once focus moves there, which closes the panel. This is N1 from round 1, already posted. (index.html:204) → logged as DW-5
+- D1 [deferred] matchName reads match.title unguarded. A catalog doc with no title would give an unnamed button. catalog.js builds the matches, so this does not happen today. (src/matches.js:34) → logged as DW-6
+- D2 [deferred] The panel's stale-answer and open/close logic sits in index.html and is exercised only by Playwright, not npm test. This is in line with how the repo wires DOM today. (index.html:207-247) → logged as DW-7
+Fixed: nothing
