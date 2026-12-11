@@ -234,9 +234,15 @@ function closePanel(focusAdd) {
 }
 // A pick or Try again moves things under the pointer (the panel closes, Try again hides and Skip details takes its
 // place), so the second click of a double-click would land on something else: drop it.
+// Its mousedown is cancelled too, so focus stays where the press put it. Only that one second click is dropped.
 let pressedAt = -Infinity;
+const secondClick = (e) => e.detail > 1 && Date.now() - pressedAt < 1000;
+document.addEventListener('mousedown', (e) => { if (secondClick(e)) e.preventDefault(); }, true);
 document.addEventListener('click', (e) => {
-  if (e.detail > 1 && Date.now() - pressedAt < 1000) { e.preventDefault(); e.stopPropagation(); }
+  if (!secondClick(e)) return;
+  pressedAt = -Infinity;
+  e.preventDefault();
+  e.stopPropagation();
 }, true);
 function pick(match) {
   if (panel === null) return;

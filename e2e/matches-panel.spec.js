@@ -418,6 +418,7 @@ test('I6 Try again pressed twice fast sends one request; a match double-clicked 
   await expect(panel(page)).toBeHidden();
   expect(await stored(page)).toEqual([{ id: expect.any(String), title: 'Dune', read: false, details: DUNE }]);
   await expect(page.getByLabel('Sort by rating')).not.toBeChecked();
+  await expect(addField(page)).toBeFocused();
   expect(errors).toEqual([]);
 });
 
@@ -462,6 +463,14 @@ test('A2 keyboard only: Tab goes Add, the five matches, Skip details (Try again 
   await page.keyboard.press('Tab');
   await expect(tryAgain(page)).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(skipButton(page)).toBeFocused();
+  // Enter on Try again hides it while loading; focus moves on to Skip details.
+  search.answer('hold');
+  await page.keyboard.press('Shift+Tab');
+  await expect(tryAgain(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await heldCount(search, 1);
+  await expect(tryAgain(page)).toBeHidden();
   await expect(skipButton(page)).toBeFocused();
 });
 
