@@ -97,7 +97,7 @@ by opener, focus target on close) are plain functions in `src/matches.js`, and `
   cannot press the control that takes their place. This builds AC1 to AC10.
 - [x] 3 `e2e/book-details-row.spec.js`: update H3, E8 and A2 to the new focus target and the plain row's Find
   details. This keeps BOOK-03's tests in line with EXPERIENCE (the issue replaces that rule).
-- [ ] 4 `e2e/find-details.spec.js`: cover the QA matrix's e2e rows, with held routes for late answers and Playwright's
+- [x] 4 `e2e/find-details.spec.js`: cover the QA matrix's e2e rows, with held routes for late answers and Playwright's
   clock for the timeout. This proves the ACs in a real browser.
 
 ## QA matrix
