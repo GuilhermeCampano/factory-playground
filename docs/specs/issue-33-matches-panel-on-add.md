@@ -91,7 +91,7 @@ answer `search.json` from fixtures in `e2e/`.
 - `docs/product/EXPERIENCE.md`: the match button's copy line (decision 1).
 
 ## Tasks
-- [ ] 1 `src/matches.js`, `src/matches.test.js`: add the heading, the status and Try-again choice per result
+- [x] 1 `src/matches.js`, `src/matches.test.js`: add the heading, the status and Try-again choice per result
   kind (loading, matches 1–4, matches 5, none, failed, timeout), and the match name, with their tests. This keeps the
   rules out of `index.html`.
 - [ ] 2 `index.html`: add the panel (region, heading, `aria-live` status, match buttons, text buttons) styled per DESIGN
