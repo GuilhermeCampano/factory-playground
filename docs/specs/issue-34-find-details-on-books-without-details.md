@@ -7,7 +7,7 @@ epic: BOOK
 serves: [FR-6, FR-7, FR-11, NFR-1, NFR-3]
 impact: high
 impact_reason: Picking a match after Find details writes `details` into the stored list (localStorage `books`), and it adds a new way for the page to send titles to Open Library in production.
-status: done
+status: verifying
 baseline: '29bd97b'
 review_round: 4
 updated: 2026-12-11
