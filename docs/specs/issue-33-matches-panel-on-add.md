@@ -7,7 +7,7 @@ epic: BOOK
 serves: [FR-1, FR-2, FR-3, FR-4, FR-5, FR-11, NFR-1, NFR-3]
 impact: high
 impact_reason: Picking a match writes `details` into the stored list (localStorage `books`), and the page starts calling Open Library in production.
-status: planned
+status: in-review
 baseline: 'cc46041'
 review_round: 1
 updated: 2026-12-11
