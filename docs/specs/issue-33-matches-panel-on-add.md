@@ -102,7 +102,7 @@ answer `search.json` from fixtures in `e2e/`.
   This builds AC13 and lets the other cases be tested without Open Library.
 - [x] 4 `e2e/matches-panel.spec.js`: cover the QA matrix's e2e rows. Use a held route released by the test for slow
   and late answers, and Playwright's clock for the 8 s timeout. This proves the ACs in a real browser.
-- [ ] 5 `docs/product/EXPERIENCE.md`: change the match button copy to "<title>, <details line>" (decision
+- [x] 5 `docs/product/EXPERIENCE.md`: change the match button copy to "<title>, <details line>" (decision
   1). This keeps the doc and the build in step.
 
 ## QA matrix
