@@ -98,7 +98,7 @@ answer `search.json` from fixtures in `e2e/`.
   "Matches panel". Open it on Add for the new book's id, abort and replace any earlier search, apply only the current
   controller's result, and ignore `aborted`. Close it on pick (`setDetails`, then save), on Skip details, Escape or
   removing its book, and put focus in the Add field. This builds AC1 to AC12.
-- [ ] 3 `e2e/openlibrary.js`, `e2e/fixtures/`: add the search route helper and the fixtures, keeping the unrouted guard.
+- [x] 3 `e2e/openlibrary.js`, `e2e/fixtures/`: add the search route helper and the fixtures, keeping the unrouted guard.
   This builds AC13 and lets the other cases be tested without Open Library.
 - [ ] 4 `e2e/matches-panel.spec.js`: cover the QA matrix's e2e rows. Use a held route released by the test for slow
   and late answers, and Playwright's clock for the 8 s timeout. This proves the ACs in a real browser.
