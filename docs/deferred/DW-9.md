@@ -5,7 +5,7 @@ kind: deferred
 status: open
 found: '#44'
 round: 2
-where: index.html:dismiss/focusAfterClose and clear.onclick
+where: index.html:289
 created: 2026-12-11
 updated: 2026-12-11
 ---

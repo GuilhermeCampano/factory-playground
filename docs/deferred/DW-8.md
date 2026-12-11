@@ -5,7 +5,7 @@ kind: deferred
 status: open
 found: '#44'
 round: 1
-where: e2e/find-details.spec.js
+where: e2e/find-details.spec.js:272
 created: 2026-12-11
 updated: 2026-12-11
 ---
