@@ -7,7 +7,7 @@ epic: BOOK
 serves: [FR-6, FR-7, FR-11, NFR-1, NFR-3]
 impact: high
 impact_reason: Picking a match after Find details writes `details` into the stored list (localStorage `books`), and it adds a new way for the page to send titles to Open Library in production.
-status: verifying
+status: done
 baseline: '29bd97b'
 review_round: 2
 updated: 2026-12-11
@@ -182,3 +182,10 @@ Findings:
 - D1 [deferred] Holding Enter on Skip details, a match or Clear details sends the key repeat to the new focus target (Find details or the View link). That reopens the panel and sends a second search, or opens the link in a new tab. Same class as DW-5, but reachable from more controls. Not run in a browser. (index.html:dismiss/focusAfterClose and clear.onclick) → logged as DW-9
 - P1 [pre-existing] The click guard drops only the second click of a burst, so a triple-click on Find details sends a second search. The guard design predates this change (pick and Try again have the same limit). (index.html:268-275) → logged as DW-10
 Fixed: nothing
+
+## Run result
+
+Score: 25 / 25 passed
+PR: #44
+Evidence: .factory/evidence/34/evidence.json
+Fix rounds: 0
