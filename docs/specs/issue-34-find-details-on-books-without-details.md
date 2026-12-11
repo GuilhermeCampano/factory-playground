@@ -9,7 +9,7 @@ impact: high
 impact_reason: Picking a match after Find details writes `details` into the stored list (localStorage `books`), and it adds a new way for the page to send titles to Open Library in production.
 status: done
 baseline: '29bd97b'
-review_round: 3
+review_round: 4
 updated: 2026-12-11
 ---
 # Find details on books without details (#34)
@@ -188,6 +188,12 @@ Reviewers: ci
 Findings:
 - C1 [blocker] CI check `factory` failed (https://github.com/GuilhermeCampano/factory-playground/actions/runs/48772775002/job/149940895499): read its log (`gh run view --log-failed` or the job's page), fix the cause, and run it locally first. → fixed
 Fixed: C1 is fixed and pushed to PR #44; `scripts/factory.sh validate` now passes locally ("28 files, all right"). The `factory` check failed because three deferred-work files had a `where` value that is not a single `file:line`. The schema requires `^[^\s:]+:\d+$`. I pointed each one at a single line: - `docs/deferred/DW-8.md`: `e2e/find-details.spec.js` became `e2e/find-details.spec.js:272`. - `docs/deferred/DW-9.md`: `index.html:dismiss/focusAfterClose and clear.onclick` became `index.html:289`, where `dismiss` starts. - `docs/deferred/DW-10.md`: `index.html:268-275` became `index.html:267`, the `pressedAt` click guard. I didn't download the CI log, because GitHub said the run was still in progress. I found the cause by running the same `scripts/factory.sh validate` step locally. No app code changed. Verify: - `npm run check`: passes (28 files, all right). - `npm run test:web`: 131 of 131 pass. - `npm run test:api`: not run, since nothing under `api/` changed.
+
+### Round 4 · 2026-12-11
+Reviewers: solo
+Findings:
+- none
+Fixed: nothing
 
 ## Run result
 
