@@ -95,7 +95,7 @@ by opener, focus target on close) are plain functions in `src/matches.js`, and `
   move focus by the close-focus rule, looking up the target by book id after `render()`. Clear details focuses the
   row's Find details. Set `pressedAt` on Find details and Clear details presses, so a double-click's second click
   cannot press the control that takes their place. This builds AC1 to AC10.
-- [ ] 3 `e2e/book-details-row.spec.js`: update H3, E8 and A2 to the new focus target and the plain row's Find
+- [x] 3 `e2e/book-details-row.spec.js`: update H3, E8 and A2 to the new focus target and the plain row's Find
   details. This keeps BOOK-03's tests in line with EXPERIENCE (the issue replaces that rule).
 - [ ] 4 `e2e/find-details.spec.js`: cover the QA matrix's e2e rows, with held routes for late answers and Playwright's
   clock for the timeout. This proves the ACs in a real browser.
