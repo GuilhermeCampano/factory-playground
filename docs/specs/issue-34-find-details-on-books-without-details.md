@@ -89,7 +89,7 @@ by opener, focus target on close) are plain functions in `src/matches.js`, and `
 - [x] 1 `src/matches.js`, `src/matches.test.js`: add the opener to `panelState` ("No match for “<title>” in Open
   Library." for `find`, BOOK-04's copy for `add` and by default). Add the close-focus rule and the Find details name,
   with tests. This keeps the rules out of `index.html` (and adds no more untested logic there than wiring).
-- [ ] 2 `index.html`: draw Find details under the title of each row `detailsOf` rejects, styled as the existing text
+- [x] 2 `index.html`: draw Find details under the title of each row `detailsOf` rejects, styled as the existing text
   buttons. On press, open the panel for that book with opener `find`: abort any earlier search, scroll the panel into
   view, and focus the heading. Keep the opener through Try again. On pick, Skip details and Escape, close the panel and
   move focus by the close-focus rule, looking up the target by book id after `render()`. Clear details focuses the
