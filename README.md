@@ -38,10 +38,12 @@ npm ci
 scripts/factory.sh                       # the board, at http://localhost:4401 (factory.json `port`)
 ```
 
+**Budgets and cards in flight are per machine.** `maxInFlight`, `dailyBudgetUsd` and `cardBudgetUsd` live in the gitignored `factory.local.json`, not in `factory.json`. Set them on the board's Settings page or in that file (`scripts/factory.sh settings` shows what each file sets). A fresh clone runs with no limits until you set them.
+
 Then:
 
 1. **Plan an epic.** `scripts/factory.sh idea "<the idea>"` opens your own Claude Code session on `/factory:idea`: forge, PRD, UX, mockups, architecture, stories. `scripts/factory.sh ready <slug>` checks the plan, and the hand-off creates an `epic` issue with one sub-issue per story.
-2. **Watch the crew.** Turn **Auto** on. The Planner triages the Inbox and takes the top card (one in flight at a time, `maxInFlight`). The card moves Plan → Build → Review → Verify → Merge. The Verifier starts the two services itself on free ports (`devServer.services`).
+2. **Watch the crew.** Turn **Auto** on. The Planner triages the Inbox and takes the top card (as many in flight as your `maxInFlight` allows). The card moves Plan → Build → Review → Verify → Merge. The Verifier starts the two services itself on free ports (`devServer.services`).
 3. **Answer stops** on the board's **Your turn**, or with a comment on the issue.
 4. **Merge** the PR once CI (`web`, `api`, `e2e`, `factory`) is green. The card moves to Done.
 5. **Deploy** from the board's Deploy page (key 4): target **Web (GitHub Pages)**, production only. The factory runs `pages-deploy.yml` on the commit it showed, waits for `api/health`, and rolls back to the release before if the run fails.
