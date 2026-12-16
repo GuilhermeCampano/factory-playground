@@ -17,7 +17,7 @@ Every factory feature should have something in the playground to work on before 
 | Repo review lens | `review.add`: `dependency-free` (`docs/review/dependency-free.md`) | set up |
 | Evidence on the PR | `evidence.publish`: `board`, `pr` | set up |
 | High-impact approval | `highImpact`: stored data, API routes, CI and deploy, factory.json | set up |
-| Budgets, cards in flight | `dailyBudgetUsd` 10, `cardBudgetUsd` 5, `maxInFlight` 1 | set up |
+| Budgets, cards in flight | per machine, in the gitignored `factory.local.json` (`factory settings`); not set in the repo | set up |
 | Owners | `owners`: GuilhermeCampano | set up |
 | Idea → epic → stories | a seed epic through `factory idea`, `factory ready` and the hand-off | waits: seed epic |
 | Features and journey runs | an epic feature with two or more stories | waits: seed epic |

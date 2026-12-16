@@ -5,3 +5,4 @@ test-results/
 playwright-report/
 .factory-bin/
 dist/
+factory.local.json

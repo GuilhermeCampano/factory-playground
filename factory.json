@@ -86,10 +86,7 @@
     ]
   },
   "highImpact": "stored reading-list data (localStorage), the API's routes and answers, CI and deploy workflows, factory.json",
-  "maxInFlight": 1,
   "maxFixRounds": 2,
-  "dailyBudgetUsd": 40,
-  "cardBudgetUsd": 5,
   "permissionMode": "auto",
   "project": {
     "owner": "GuilhermeCampano",

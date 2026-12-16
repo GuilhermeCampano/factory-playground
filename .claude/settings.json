@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "software-factory": {
+      "source": {
+        "source": "github",
+        "repo": "GuilhermeCampano/factory",
+        "ref": "0273beb2839099dba072701f09155f9f5ebb8ba9"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "factory@software-factory": true
+  }
+}
