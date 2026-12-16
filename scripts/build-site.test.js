@@ -19,7 +19,7 @@ test('the site holds the page, its modules, a same-site config and the static AP
   const { dir, status, stderr } = build({ GIT_SHA: sha });
   assert.equal(status, 0, stderr);
   const files = execFileSync('find', ['.', '-type', 'f'], { cwd: path.join(dir, 'dist'), encoding: 'utf8' }).trim().split('\n').sort();
-  assert.deepEqual(files, ['./.nojekyll', './api/health', './api/version', './config.js', './index.html', './src/catalog.js', './src/list.js', './src/version.js']);
+  assert.deepEqual(files, ['./.nojekyll', './api/health', './api/version', './config.js', './index.html', './src/catalog.js', './src/list.js', './src/matches.js', './src/version.js']);
   assert.equal(fs.readFileSync(path.join(dir, 'dist/config.js'), 'utf8'), "export const API_URL = '.';\n");
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'dist/api/health'), 'utf8')), { ok: true });
   const version = JSON.parse(fs.readFileSync(path.join(dir, 'dist/api/version'), 'utf8'));
