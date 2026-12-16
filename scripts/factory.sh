@@ -2,7 +2,7 @@
 # Runs the factory release this playground is pinned to (.factory-version, a commit of
 # GuilhermeCampano/factory), installed once per commit into .factory-bin/<sha>/.
 #   scripts/factory.sh validate        check the artifacts, as CI does
-#   scripts/factory.sh                 serve the board at http://localhost:4400
+#   scripts/factory.sh                 serve the board at http://localhost:4401
 #   scripts/factory.sh idea "…"        plan an epic
 # FACTORY_BIN=/path/to/factory/dist/server.js runs a local clone instead (to try an unmerged
 # factory change against the playground); FACTORY_REF=<sha|branch> installs another commit.
