@@ -429,9 +429,11 @@ test('A1 the panel is a region named by its heading, its status line is polite, 
   await expect(matchButtons(page)).toHaveCount(5);
   await expect(page.getByRole('region', { name: 'Matches for “Dune” from Open Library', exact: true })).toBeVisible();
   await expect(status(page)).toHaveAttribute('aria-live', 'polite');
+  // One retried check, not a loop over a snapshot: a cover answered 404 (the fixture's 999999) swaps its
+  // <img> for the placeholder at any moment, so an <img> listed before the swap may be gone when checked.
   const imgs = panel(page).locator('img');
-  expect(await imgs.count()).toBeGreaterThan(0);
-  for (const img of await imgs.all()) await expect(img).toHaveAttribute('alt', '');
+  await expect(imgs).not.toHaveCount(0);
+  await expect(panel(page).locator('img:not([alt=""])')).toHaveCount(0);
 });
 
 test('A2 keyboard only: Tab goes Add, the five matches, Skip details (Try again first when failed); Enter picks', async ({ page, search }) => {
